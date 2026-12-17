@@ -9,7 +9,8 @@ export type ContractStatus =
   | 'LAPSED' // 실효
   | 'PAID_UP' // 납입완료
   | 'PREMIUM_WAIVED' // 납입면제
-  | 'TERMINATED'; // 종료
+  | 'TERMINATED' // 종료
+  | 'NOT_ESTABLISHED'; // 불성립 (첫 보험료를 안 내서 계약이 성립하지 않음)
 
 export type ClaimStatus =
   | 'RECEIVED' // 접수
@@ -25,6 +26,7 @@ export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   PAID_UP: '납입완료',
   PREMIUM_WAIVED: '납입면제',
   TERMINATED: '종료',
+  NOT_ESTABLISHED: '불성립',
 };
 
 export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {

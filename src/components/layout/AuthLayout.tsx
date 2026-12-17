@@ -1,0 +1,46 @@
+import { lazy, Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
+import { Logo } from '@/components/layout/Logo';
+import { useSystemDate } from '@/hooks/useSystemDate';
+import { IS_MOCK_ENABLED } from '@/mocks/config';
+
+/** 목업이 켜져 있을 때만 불러옴 → 배포 번들에는 안 들어감 */
+const DevLoginPanel = IS_MOCK_ENABLED
+  ? lazy(() =>
+      import('@/components/dev/DevLoginPanel').then((module) => ({
+        default: module.DevLoginPanel,
+      })),
+    )
+  : null;
+
+/** 로그인·회원가입 레이아웃: 사이드바·큰 푸터 없이 가운데 카드 + 아래 작은 링크 */
+export function AuthLayout() {
+  const systemDate = useSystemDate();
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
+      <header className="flex h-[88px] items-center justify-between px-7">
+        <Logo to="/login" />
+        <span className="text-ink-sub text-xs">시스템 날짜 {systemDate}</span>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <Outlet />
+      </main>
+      <footer className="text-ink-sub flex justify-center gap-10 pb-8 text-[13px]">
+        <a href="#" className="hover:text-ink">
+          이용약관
+        </a>
+        <a href="#" className="hover:text-ink">
+          개인정보처리방침
+        </a>
+        <a href="#" className="hover:text-ink">
+          고객센터
+        </a>
+      </footer>
+      {DevLoginPanel && (
+        <Suspense fallback={null}>
+          <DevLoginPanel />
+        </Suspense>
+      )}
+    </div>
+  );
+}
