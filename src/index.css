@@ -1,18 +1,37 @@
 @import 'tailwindcss';
 
 /*
- * 디자인 토큰 (디자인 시스템 확정 후 값 교체)
- * 사용 예: bg-primary, text-primary
+ * 디자인 토큰 — Figma "더블체크" 시안에서 측정한 값
+ * 사용 예: bg-primary, text-ink, border-line, bg-surface
  */
 @theme {
-  --color-primary: #2f5bea;
-  --color-primary-dark: #1f44c4;
+  /* 브랜드 */
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4fd8;
+  --color-primary-light: #eff5ff; /* 연한 파랑 (선택 항목, 안내 박스, 아바타) */
+
+  /* 글자 */
+  --color-ink: #172b4d; /* 제목·본문 진한 남색 */
+  --color-ink-sub: #58677d; /* 보조 설명 */
+  --color-ink-muted: #929caa; /* 사이드바 그룹명, 비활성 */
+
+  /* 면·선 */
+  --color-line: #dce3ee; /* 카드·입력칸 테두리 */
+  --color-surface: #f5f7fb; /* 표 머리, 태그, 읽기 전용 입력칸 */
+  --color-chip: #eef1f6; /* 기본 상태 칩 */
+  --color-fill: #e5eaf2; /* 회색 버튼 */
+
+  /* 상태 */
   --color-danger: #e5484d;
   --color-warning: #f5a524;
-  --color-success: #30a46c;
+  --color-success: #16a34a;
+
   --font-sans: 'Pretendard', system-ui, -apple-system, sans-serif;
+
+  --shadow-card: 0 4px 16px rgb(23 43 77 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(23 43 77 / 0.12);
 }
 
 body {
-  @apply bg-gray-50 text-gray-900 antialiased;
+  @apply text-ink bg-white antialiased;
 }

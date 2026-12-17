@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { ROUTES } from '@/constants/routes';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
@@ -12,6 +13,8 @@ import { ClaimNewPage } from '@/pages/customer/ClaimNewPage';
 import { MyContractsPage } from '@/pages/customer/MyContractsPage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
+import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
+import { MyPage } from '@/pages/MyPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { GuestOnly } from '@/routes/GuestOnly';
 import { RequireAuth } from '@/routes/RequireAuth';
@@ -24,8 +27,13 @@ export const router = createBrowserRouter([
   {
     element: <GuestOnly />,
     children: [
-      { path: ROUTES.LOGIN, element: <LoginPage /> },
-      { path: ROUTES.SIGNUP, element: <SignupPage /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: ROUTES.LOGIN, element: <LoginPage /> },
+          { path: ROUTES.SIGNUP, element: <SignupPage /> },
+        ],
+      },
     ],
   },
 
@@ -38,6 +46,9 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          // 마이페이지: 고객·직원 공통 (프로필 메뉴에서 들어옴)
+          { path: ROUTES.MY_PAGE, element: <MyPage /> },
+
           // 가입자 (고객)
           {
             element: <RequireRole role="CUSTOMER" />,
@@ -62,6 +73,16 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+  // 개발용: 공통 컴포넌트 모아보기 (npm run dev 에서만)
+  ...(import.meta.env.DEV
+    ? [
+        {
+          element: <AppLayout />,
+          children: [{ path: '/dev/components', element: <ComponentGalleryPage /> }],
+        },
+      ]
+    : []),
 
   { path: '*', element: <NotFoundPage /> },
 ]);
