@@ -35,8 +35,22 @@ cp .env.example .env
 npm run dev
 ```
 
-> 백엔드 인증 API가 나오기 전까지는 `.env`의 `VITE_USE_MOCK_AUTH=true`로 가짜 로그인을 사용합니다.
-> 아이디에 `staff`가 들어가면 **직원**, 그 외는 **고객**으로 로그인됩니다. (비밀번호는 아무 값)
+### 백엔드 없이 개발하기 (목업 API · MSW)
+
+`npm run dev`에서는 기본으로 [MSW](https://mswjs.io)가 브라우저에서 API 요청을 가로채 가짜 응답을 줍니다.
+화면 코드는 실제 API를 부르는 것과 똑같이 짜고, 백엔드가 준비되면 `.env`에 `VITE_USE_MOCK=false`를 넣기만 하면 됩니다.
+
+- **빠른 로그인**: 로그인 화면 왼쪽 아래 노란 박스에서 `고객` / `직원` 버튼
+- **테스트 계정**: `customer@test.com` / `staff@test.com` (비밀번호 `test1234`)
+- 회원가입한 계정은 브라우저 localStorage(`dc_mock_accounts`)에 저장됩니다
+- `npm run dev`에서만 켜지고, `npm run build` 결과물에는 목업 코드와 서비스워커가 들어가지 않습니다
+
+**새 목업 API 추가하기**
+
+1. `src/mocks/handlers/도메인.ts`에 핸들러 작성 (예시는 `handlers/auth.ts`)
+2. 응답 모양은 `src/types`의 타입을 그대로 사용 → 실제 API로 바꿀 때 화면 코드는 그대로
+3. `src/mocks/handlers/index.ts`의 `handlers` 배열에 추가
+4. 로그인한 사람만 되는 API는 `getMockUser(request)`가 없으면 `unauthorized()`를 돌려주세요
 
 <br>
 
@@ -46,6 +60,7 @@ npm run dev
 src/
 ├── api/            # axios 인스턴스(client.ts), 도메인별 API 함수
 ├── auth/           # 로그인 상태(AuthContext), 토큰 저장, useAuth
+├── mocks/          # 목업 API (MSW): handlers/, data/ — 개발 모드 전용
 ├── components/
 │   ├── common/     # StatusBadge 등 공통 컴포넌트
 │   └── layout/     # AppLayout, Header (역할별 메뉴)

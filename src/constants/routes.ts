@@ -12,6 +12,7 @@ export const ROUTES = {
   SUBSCRIBE: '/products/:productId/subscribe', // 04 가입하기 · 04-1~4 · 12 가입 불가 조합
   MY_CONTRACTS: '/my/contracts', // 05 내 계약 · 13 계약 실효
   CLAIM_NEW: '/my/claims/new', // 06 보험금 청구 · 06-1 · 06-2
+  MY_PAGE: '/my/profile', // 마이페이지 (프로필 메뉴의 내 정보 · 비밀번호 변경)
 
   // 백오피스 (직원) — 디자인 변경 가능성 있음
   ADMIN_CLAIMS: '/admin/claims', // 07 청구 목록 · 07-1 프로필 메뉴
