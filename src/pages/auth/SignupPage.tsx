@@ -1,16 +1,18 @@
+import { isAxiosError } from 'axios';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '@/api/auth';
 import { getErrorMessage } from '@/api/client';
+import { Button } from '@/components/common/Button';
+import { DatePicker } from '@/components/form/DatePicker';
+import { RadioGroup } from '@/components/form/RadioGroup';
+import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
+import { useSystemDate } from '@/hooks/useSystemDate';
 import type { SignupRequest } from '@/types/auth';
+import { AuthCard } from './AuthCard';
+import { getBirthDateError, getEmailError } from './authValidation';
 
-/**
- * Figma 03 회원가입 · 03-1 생년월일 선택 (담당 FE B)
- * 고객 전용. 직원 계정은 백엔드에서 별도로 부여함.
- * 생년월일·성별은 가입 시 보험료 계산(나이·성별 요율)에 쓰임.
- * TODO: Figma 시안대로 스타일 적용, 03-1 생년월일 선택 UI(DatePicker)로 교체
- */
 const initialForm: SignupRequest = {
   loginId: '',
   password: '',
@@ -19,97 +21,120 @@ const initialForm: SignupRequest = {
   gender: 'MALE',
 };
 
+const genderOptions: { value: SignupRequest['gender']; label: string }[] = [
+  { value: 'MALE', label: '남' },
+  { value: 'FEMALE', label: '여' },
+];
+
+type SignupErrors = Partial<Record<keyof SignupRequest | 'request', string>>;
+
 export function SignupPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<SignupRequest>(initialForm);
-  const [error, setError] = useState<string | null>(null);
+  const { state } = useLocation();
+  const systemDate = useSystemDate();
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState<SignupErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const update = <K extends keyof SignupRequest>(key: K, value: SignupRequest[K]) =>
-    setForm((prev) => ({ ...prev, [key]: value }));
+  const update = <Key extends keyof SignupRequest>(key: Key, value: SignupRequest[Key]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined, request: undefined }));
+  };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    const request = { ...form, loginId: form.loginId.trim(), name: form.name.trim() };
+    const inputErrors: SignupErrors = {
+      loginId: getEmailError(request.loginId),
+      password: request.password ? undefined : '비밀번호를 입력해 주세요.',
+      name: request.name ? undefined : '이름을 입력해 주세요.',
+      birthDate: getBirthDateError(request.birthDate, systemDate),
+    };
+    setErrors(inputErrors);
+    if (Object.values(inputErrors).some(Boolean)) return;
+
     setSubmitting(true);
     try {
-      await authApi.signup(form);
-      navigate(ROUTES.LOGIN, { replace: true });
-    } catch (err) {
-      setError(getErrorMessage(err, '회원가입에 실패했습니다.'));
+      await authApi.signup(request);
+      navigate(ROUTES.LOGIN, { replace: true, state });
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 409) {
+        setErrors({ loginId: getErrorMessage(error, '이미 가입된 이메일입니다.') });
+      } else {
+        setErrors({ request: getErrorMessage(error, '회원가입에 실패했습니다.') });
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-primary';
-
   return (
-    <div className="flex w-full justify-center">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm"
-      >
-        <h1 className="text-center text-2xl font-bold">회원가입</h1>
-
-        <input
-          className={inputClass}
-          placeholder="이름"
-          value={form.name}
-          onChange={(e) => update('name', e.target.value)}
-        />
-        <input
-          className={inputClass}
-          placeholder="아이디"
-          value={form.loginId}
-          onChange={(e) => update('loginId', e.target.value)}
-        />
-        <input
-          type="password"
-          className={inputClass}
-          placeholder="비밀번호"
-          value={form.password}
-          onChange={(e) => update('password', e.target.value)}
-        />
-        <input
-          type="date"
-          className={inputClass}
-          value={form.birthDate}
-          onChange={(e) => update('birthDate', e.target.value)}
-        />
-        <div className="flex gap-2">
-          {(['MALE', 'FEMALE'] as const).map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => update('gender', g)}
-              className={`flex-1 rounded-lg border py-3 ${
-                form.gender === g ? 'border-primary text-primary font-semibold' : 'border-gray-300'
-              }`}
-            >
-              {g === 'MALE' ? '남성' : '여성'}
-            </button>
-          ))}
-        </div>
-
-        {error && <p className="text-danger text-sm">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="bg-primary hover:bg-primary-dark w-full rounded-lg py-3 font-semibold text-white disabled:opacity-50"
-        >
-          {submitting ? '가입 중...' : '가입하기'}
-        </button>
-
-        <p className="text-center text-sm text-gray-500">
-          이미 계정이 있으신가요?{' '}
-          <Link to={ROUTES.LOGIN} className="text-primary font-medium">
-            로그인
-          </Link>
-        </p>
+    <AuthCard activePath={ROUTES.SIGNUP} title="회원가입">
+      <form noValidate aria-labelledby="auth-title" onSubmit={handleSubmit}>
+        <fieldset disabled={submitting} className="min-w-0 space-y-5">
+          <TextField
+            name="email"
+            label="이메일"
+            type="email"
+            placeholder="이메일을 입력하세요"
+            autoComplete="username"
+            required
+            value={form.loginId}
+            onChange={(event) => update('loginId', event.target.value)}
+            errorMessage={errors.loginId}
+          />
+          <PasswordField
+            name="password"
+            label="비밀번호"
+            placeholder="비밀번호를 입력하세요"
+            autoComplete="new-password"
+            required
+            value={form.password}
+            onChange={(event) => update('password', event.target.value)}
+            errorMessage={errors.password}
+          />
+          <TextField
+            name="name"
+            label="이름"
+            placeholder="이름을 입력하세요"
+            autoComplete="name"
+            required
+            value={form.name}
+            onChange={(event) => update('name', event.target.value)}
+            errorMessage={errors.name}
+          />
+          <div className="grid gap-4 min-[421px]:grid-cols-2">
+            <DatePicker
+              label="생년월일"
+              value={form.birthDate || null}
+              maxDate={systemDate}
+              onChange={(value) => update('birthDate', value)}
+              errorMessage={errors.birthDate}
+              className="max-[420px]:[&_[aria-pressed]]:size-8 max-[420px]:[&_[role=dialog]]:w-full max-[420px]:[&_[role=dialog]]:p-3"
+            />
+            <RadioGroup
+              name="gender"
+              label="성별"
+              options={genderOptions}
+              value={form.gender}
+              onChange={(value) => update('gender', value)}
+            />
+            <p className="text-ink-sub text-xs min-[421px]:col-span-2">
+              생년월일과 성별은 보험료 계산에 사용됩니다.
+            </p>
+          </div>
+          {errors.request && (
+            <p role="alert" className="text-danger text-sm">
+              {errors.request}
+            </p>
+          )}
+          <Button type="submit" size="lg" isLoading={submitting} fullWidth>
+            {submitting ? '가입 중...' : '가입하기'}
+          </Button>
+        </fieldset>
       </form>
-    </div>
+    </AuthCard>
   );
 }
