@@ -1,0 +1,47 @@
+.card input::placeholder,
+.birthDate [aria-haspopup='dialog'] > [class~='text-ink-muted'] {
+  color: var(--color-ink-sub);
+}
+
+.card [role='tab'][aria-selected='true'] {
+  box-shadow: 0 1px 3px rgb(23 43 77 / 8%);
+}
+
+.credentialError > div {
+  border-color: var(--color-ink);
+}
+
+.credentialError > p {
+  margin-top: 8px;
+  color: var(--color-ink-sub);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Hide the extra calendar week when all seven dates belong to the next month. */
+.birthDate
+  [role='dialog']
+  :has(> button:nth-last-child(7)[class~='text-ink-muted'])
+  > button:nth-last-child(-n + 7) {
+  display: none;
+}
+
+.birthDate [role='dialog'] > :first-child {
+  margin-bottom: 4px;
+}
+
+.birthDate [role='dialog'] > :first-child > button {
+  font-size: 12px;
+}
+
+.birthDate [role='dialog'] > :last-child > button {
+  height: 36px;
+  padding-inline: 16px;
+  font-size: 12px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    translate: 0 -16px;
+  }
+}
