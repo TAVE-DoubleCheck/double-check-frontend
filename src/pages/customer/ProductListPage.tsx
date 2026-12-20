@@ -4,22 +4,14 @@ import { tokenStorage } from '@/auth/tokenStorage';
 import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
-import { FilterPills } from '@/components/common/FilterPills';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/StateViews';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
-import { Tag } from '@/components/common/Tag';
-import { ROUTES, subscribePath } from '@/constants/routes';
+import { productComparePath, ROUTES, subscribePath } from '@/constants/routes';
 import type { Role } from '@/types/auth';
-import {
-  defaultProductId,
-  matchesCategory,
-  products,
-  type ProductAvailability,
-  type ProductCategory,
-} from './products/productCatalog';
-import { FavoriteLoginDialog, ProductCompareDialog } from './products/ProductDialogs';
-import { ProductCard, ProductDetails } from './products/ProductPanels';
+import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
+import { ProductLoginDialog, type ProductIntent } from './products/ProductDialogs';
+import { ProductCard, ProductCompareBar, ProductDetails } from './products/ProductPanels';
 
 const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'all', label: '전체' },
@@ -28,7 +20,7 @@ const CATEGORY_TABS: TabItem<ProductCategory>[] = [
 ];
 const COMPARE_LIMIT = 3;
 const PENDING_PRODUCT_KEY = 'dc_pending_product';
-type ProductIntent = 'favorite' | 'subscribe';
+const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 function readFavorites(storageKey: string | undefined) {
   try {
@@ -38,6 +30,11 @@ function readFavorites(storageKey: string | undefined) {
   } catch {
     return new Set<string>();
   }
+}
+
+function revealProductDetails(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true });
+  element?.scrollIntoView({ block: 'start' });
 }
 
 export function ProductListPage() {
@@ -62,21 +59,27 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   const [searchParams, setSearchParams] = useSearchParams();
   const listRef = useRef<HTMLElement>(null);
   const detailRef = useRef<HTMLElement>(null);
-  const [loginProductId, setLoginProductId] = useState<string>();
-  const [comparedIds, setComparedIds] = useState<string[]>([]);
+  const focusDetailsOnSelect = useRef(false);
+  const [loginAction, setLoginAction] = useState<{ productId: string; intent: ProductIntent }>();
   const [compareLimitShown, setCompareLimitShown] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
   const [pendingProduct] = useState(() => {
     if (role !== 'CUSTOMER') return undefined;
 
     const search = new URLSearchParams(sessionStorage.getItem(PENDING_PRODUCT_KEY) ?? '');
     const intent = search.get('intent');
-    const product = products.find(({ id }) => id === search.get('productId'));
-    if (!product || (intent !== 'favorite' && intent !== 'subscribe')) return undefined;
+    const productId = search.get('intentProductId') ?? search.get('productId');
+    const product = products.find(({ id }) => id === productId);
+    if (!product || (intent !== 'favorite' && intent !== 'subscribe' && intent !== 'compare')) {
+      return undefined;
+    }
 
     search.delete('intent');
+    search.delete('intentProductId');
     return { product, intent, search };
   });
+  const [comparedIds, setComparedIds] = useState<string[]>(() =>
+    pendingProduct?.intent === 'compare' ? [pendingProduct.product.id] : [],
+  );
   const [favoriteIds, setFavoriteIds] = useState(() => {
     const favorites = readFavorites(storageKey);
     if (pendingProduct?.intent === 'favorite') favorites.add(pendingProduct.product.id);
@@ -100,18 +103,54 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
     if (storageKey) localStorage.setItem(storageKey, JSON.stringify([...favoriteIds]));
   }, [favoriteIds, storageKey]);
 
+  useEffect(() => {
+    if (!compareLimitShown) return;
+    const timeoutId = window.setTimeout(() => setCompareLimitShown(false), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [compareLimitShown]);
+
   const categoryParam = searchParams.get('category');
   const category =
     categoryParam === 'whole-life' || categoryParam === 'disease' ? categoryParam : 'all';
-  const availability: ProductAvailability =
-    searchParams.get('availability') === 'available' ? 'available' : 'all';
-  const categoryProducts = products.filter((product) => matchesCategory(product, category));
-  const availableProducts = categoryProducts.filter((product) => product.canSubscribe);
-  const visibleProducts = availability === 'available' ? availableProducts : categoryProducts;
-  const selectedId =
-    searchParams.get('productId') ?? pendingProduct?.product.id ?? defaultProductId;
-  const selectedProduct = visibleProducts.find(({ id }) => id === selectedId) ?? visibleProducts[0];
-  const comparedProducts = products.filter(({ id }) => comparedIds.includes(id));
+  const visibleProducts = availableProducts.filter((product) => matchesCategory(product, category));
+  // 01-6: 추천 결과의 상세 링크는 productId와 recommendedProductId 목록을 전달한다.
+  const recommendedIds = new Set(searchParams.getAll('recommendedProductId'));
+  const selectedId = searchParams.get('productId');
+  const selectedProduct = products.find(
+    (product) => product.id === selectedId && matchesCategory(product, category),
+  );
+  const comparedProducts = comparedIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter((product) => product !== undefined);
+
+  useEffect(() => {
+    if (!focusDetailsOnSelect.current || !selectedProduct) return;
+    focusDetailsOnSelect.current = false;
+    revealProductDetails(detailRef.current);
+  }, [selectedProduct]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+
+    const clearSelectionOnBackgroundClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element) || window.getSelection()?.isCollapsed === false) return;
+      if (
+        target.closest(
+          'a, button, input, label, dialog, h1, h2, p, #product-detail, [data-product-content]',
+        )
+      ) {
+        return;
+      }
+
+      const next = new URLSearchParams(searchParams);
+      next.delete('productId');
+      setSearchParams(next, { replace: true, preventScrollReset: true });
+    };
+
+    document.addEventListener('click', clearSelectionOnBackgroundClick);
+    return () => document.removeEventListener('click', clearSelectionOnBackgroundClick);
+  }, [searchParams, selectedId, setSearchParams]);
 
   const changeQuery = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -120,21 +159,26 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
     setSearchParams(next, { preventScrollReset: true });
   };
 
-  const handleSelect = (productId: string) => {
+  const selectProduct = (productId: string) => {
     if (searchParams.get('productId') !== productId) changeQuery('productId', productId);
+  };
+
+  const handleSelect = (productId: string) => {
     if (!window.matchMedia('(min-width: 1280px)').matches) {
-      detailRef.current?.focus({ preventScroll: true });
-      detailRef.current?.scrollIntoView({ block: 'start' });
+      if (selectedProduct?.id === productId) revealProductDetails(detailRef.current);
+      else focusDetailsOnSelect.current = true;
     }
+    selectProduct(productId);
   };
 
   const handleFavorite = (productId: string) => {
     if (!role) {
-      setLoginProductId(productId);
+      setLoginAction({ productId, intent: 'favorite' });
       return;
     }
     if (role !== 'CUSTOMER') return;
 
+    selectProduct(productId);
     setFavoriteIds((previous) => {
       const next = new Set(previous);
       if (next.has(productId)) next.delete(productId);
@@ -150,30 +194,42 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   ) => {
     const returnParams = new URLSearchParams(searchParams);
     returnParams.set('productId', productId);
+    returnParams.set('intentProductId', productId);
     returnParams.set('intent', intent);
     sessionStorage.setItem(PENDING_PRODUCT_KEY, returnParams.toString());
     navigate(path);
   };
 
+  const removeComparedProduct = (productId: string) => {
+    setComparedIds((previous) => previous.filter((id) => id !== productId));
+    setCompareLimitShown(false);
+  };
+
   const handleCompare = (productId: string) => {
+    if (!role) {
+      setLoginAction({ productId, intent: 'compare' });
+      return;
+    }
     if (comparedIds.includes(productId)) {
-      setComparedIds(comparedIds.filter((id) => id !== productId));
-      setCompareLimitShown(false);
+      selectProduct(productId);
+      removeComparedProduct(productId);
       return;
     }
     if (comparedIds.length === COMPARE_LIMIT) {
       setCompareLimitShown(true);
       return;
     }
+    selectProduct(productId);
     setComparedIds([...comparedIds, productId]);
     setCompareLimitShown(false);
   };
 
   return (
-    <div className="@container mx-auto w-full max-w-[1576px]">
+    <div className="mx-auto w-full max-w-[1576px]">
       <PageHeader
+        className="flex-wrap items-start sm:flex-nowrap 2xl:mb-8 2xl:[&_h1]:text-[32px]"
         title="우체국보험 상품"
-        description={`${products.length}개 상품 · 2026-09-16부터 판매 · 우체국보험 공시 기준 목업 데이터`}
+        description={`${availableProducts.length}개 상품 · 2026-09-16부터 판매 · 우체국보험 공시 기준 목업 데이터`}
         action={
           <Button variant="outline" disabled>
             <span aria-hidden="true">✦</span> 내 조건으로 추천받기
@@ -181,21 +237,13 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
         }
       />
 
-      <div className="grid items-start gap-x-6 gap-y-5 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
-        <div className="border-line flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b pb-2 xl:col-start-1">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,33%)] 2xl:gap-6">
+        <div className="xl:col-start-1">
           <Tabs
             items={CATEGORY_TABS}
             value={category}
             onChange={(value) => changeQuery('category', value)}
-            className="mb-0! border-0!"
-          />
-          <FilterPills
-            options={[
-              { value: 'all', label: '전체', count: categoryProducts.length },
-              { value: 'available', label: '가입 가능', count: availableProducts.length },
-            ]}
-            value={availability}
-            onChange={(value) => changeQuery('availability', value)}
+            className="mb-0! border-0! 2xl:[&_button]:pb-4"
           />
         </div>
 
@@ -203,17 +251,18 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
           ref={listRef}
           tabIndex={-1}
           aria-label="상품 목록"
-          className="min-w-0 scroll-mt-4 xl:col-start-1"
+          className="@container/product-list flex min-w-0 scroll-mt-4 flex-col xl:col-start-1 xl:min-h-[600px] xl:self-stretch 2xl:min-h-[744px]"
         >
           {visibleProducts.length > 0 ? (
-            <ul className="grid gap-4 @[34rem]:grid-cols-2">
+            <ul className="grid gap-4 2xl:gap-5 @[42rem]/product-list:grid-cols-2">
               {visibleProducts.map((product) => (
-                <li key={product.id} className="min-w-0">
+                <li key={product.id} className="min-w-0" data-product-content>
                   <ProductCard
                     product={product}
                     isSelected={selectedProduct?.id === product.id}
                     isFavorite={favoriteIds.has(product.id)}
                     isCompared={comparedIds.includes(product.id)}
+                    isRecommended={recommendedIds.has(product.id)}
                     favoriteDisabled={role === 'STAFF'}
                     onSelect={() => handleSelect(product.id)}
                     onFavorite={() => handleFavorite(product.id)}
@@ -226,6 +275,19 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
             <Card padding="none">
               <EmptyState message="선택한 조건에 해당하는 상품이 없어요." />
             </Card>
+          )}
+          {comparedProducts.length > 0 && (
+            <ProductCompareBar
+              products={comparedProducts}
+              limit={COMPARE_LIMIT}
+              limitShown={compareLimitShown}
+              onRemove={removeComparedProduct}
+              onClear={() => {
+                setComparedIds([]);
+                setCompareLimitShown(false);
+              }}
+              onCompare={() => navigate(productComparePath(comparedIds))}
+            />
           )}
         </section>
 
@@ -255,59 +317,21 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
               onFavorite={() => handleFavorite(selectedProduct.id)}
               onSubscribe={() => {
                 if (role === 'CUSTOMER') navigate(subscribePath(selectedProduct.id));
-                else if (!role) goToAuth(ROUTES.LOGIN, selectedProduct.id, 'subscribe');
+                else if (!role)
+                  setLoginAction({ productId: selectedProduct.id, intent: 'subscribe' });
               }}
             />
           </aside>
         )}
       </div>
 
-      {comparedProducts.length > 0 && (
-        <Card padding="md" className="sticky bottom-4 z-20 mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-ink text-sm font-semibold" role="status">
-                비교할 상품 {comparedProducts.length}/{COMPARE_LIMIT}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {comparedProducts.map((product) => (
-                  <Tag key={product.id}>{product.name}</Tag>
-                ))}
-              </div>
-              {compareLimitShown && (
-                <p className="text-danger text-sm" role="alert">
-                  최대 3개 상품까지 비교할 수 있어요.
-                </p>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setComparedIds([]);
-                  setCompareLimitShown(false);
-                }}
-              >
-                초기화
-              </Button>
-              <Button disabled={comparedProducts.length < 2} onClick={() => setCompareOpen(true)}>
-                상품 비교하기
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {loginProductId && (
-        <FavoriteLoginDialog
-          onClose={() => setLoginProductId(undefined)}
-          onLogin={() => goToAuth(ROUTES.LOGIN, loginProductId, 'favorite')}
-          onSignup={() => goToAuth(ROUTES.SIGNUP, loginProductId, 'favorite')}
+      {loginAction && (
+        <ProductLoginDialog
+          intent={loginAction.intent}
+          onClose={() => setLoginAction(undefined)}
+          onLogin={() => goToAuth(ROUTES.LOGIN, loginAction.productId, loginAction.intent)}
+          onSignup={() => goToAuth(ROUTES.SIGNUP, loginAction.productId, loginAction.intent)}
         />
-      )}
-
-      {compareOpen && (
-        <ProductCompareDialog products={comparedProducts} onClose={() => setCompareOpen(false)} />
       )}
     </div>
   );

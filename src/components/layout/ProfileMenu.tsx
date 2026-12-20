@@ -23,7 +23,7 @@ export function ProfileMenu() {
     return (
       <Link
         to={ROUTES.LOGIN}
-        className="border-line text-ink hover:bg-surface flex h-11 items-center rounded-full border px-5 text-sm font-semibold"
+        className="bg-primary hover:bg-primary-dark inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-semibold text-white transition-colors"
       >
         로그인
       </Link>

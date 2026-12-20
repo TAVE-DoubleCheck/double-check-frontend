@@ -1,19 +1,19 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
-import { Table, type TableColumn } from '@/components/common/Table';
-import { enrollmentType, subscriptionLabel, type InsuranceProduct } from './productCatalog';
 
 function ProductDialog({
   title,
+  description,
   children,
   onClose,
-  wide = false,
+  leadingIcon,
 }: {
   title: string;
+  description: string;
   children: ReactNode;
   onClose: () => void;
-  wide?: boolean;
+  leadingIcon?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -31,46 +31,75 @@ function ProductDialog({
       onClick={(event) => {
         if (event.currentTarget === event.target) event.currentTarget.close();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-auto rounded-3xl bg-transparent backdrop:bg-slate-800/45 ${wide ? 'max-w-3xl' : 'max-w-[480px]'}`}
+      className="backdrop:bg-ink/40 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] overflow-auto rounded-[32px] bg-transparent"
     >
-      <Card padding="none" className="space-y-5 rounded-3xl p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-ink text-lg font-bold break-keep">
+      <Card padding="none" className="relative space-y-8 rounded-[32px] p-6 sm:p-8">
+        <header>
+          {leadingIcon && (
+            <span
+              aria-hidden="true"
+              className="bg-primary-light text-primary mb-6 grid size-14 place-items-center rounded-full text-2xl"
+            >
+              {leadingIcon}
+            </span>
+          )}
+          <h2 id={titleId} className="text-ink pr-5 text-lg font-bold break-keep">
             {title}
           </h2>
+          <p className="text-ink-sub mt-2 text-sm leading-relaxed break-keep">{description}</p>
           <Button
             variant="ghost"
             size="sm"
             aria-label="닫기"
-            className="-mt-1 -mr-2 size-9 px-0"
+            className="absolute top-5 right-5 size-9 px-0"
             onClick={() => ref.current?.close()}
           >
             <span aria-hidden="true" className="text-xl">
               ×
             </span>
           </Button>
-        </div>
+        </header>
         {children}
       </Card>
     </dialog>
   );
 }
 
-export function FavoriteLoginDialog({
+export type ProductIntent = 'favorite' | 'compare' | 'subscribe';
+
+const LOGIN_PROMPTS = {
+  favorite: {
+    title: '찜한 보험은 로그인하면 모아 볼 수 있어요',
+    description: '로그인하면 보던 화면으로 돌아오고, 누른 찜도 그대로 저장돼요.',
+    icon: '♥',
+  },
+  compare: {
+    title: '상품을 비교하려면 로그인해 주세요',
+    description: '로그인하면 보던 화면으로 돌아오고, 체크한 상품부터 비교할 수 있어요.',
+    icon: '✓',
+  },
+  subscribe: {
+    title: '보험에 가입하려면 로그인해 주세요',
+    description: '로그인하면 선택한 상품의 보험료 계산과 가입을 이어서 할 수 있어요.',
+    icon: '✓',
+  },
+} satisfies Record<ProductIntent, { title: string; description: string; icon: string }>;
+
+export function ProductLoginDialog({
+  intent,
   onClose,
   onLogin,
   onSignup,
 }: {
+  intent: ProductIntent;
   onClose: () => void;
   onLogin: () => void;
   onSignup: () => void;
 }) {
+  const { title, description, icon } = LOGIN_PROMPTS[intent];
   return (
-    <ProductDialog title="찜한 보험은 로그인하면 모아 볼 수 있어요" onClose={onClose}>
-      <p className="text-ink-sub text-sm leading-relaxed break-keep">
-        로그인하면 보던 상품으로 돌아오고, 선택한 상품이 찜 목록에 저장돼요.
-      </p>
-      <div className="space-y-2">
+    <ProductDialog title={title} description={description} onClose={onClose} leadingIcon={icon}>
+      <div className="space-y-3">
         <Button size="lg" fullWidth onClick={onLogin}>
           로그인
         </Button>
@@ -78,28 +107,6 @@ export function FavoriteLoginDialog({
           회원가입
         </Button>
       </div>
-    </ProductDialog>
-  );
-}
-
-const comparisonColumns: TableColumn<InsuranceProduct>[] = [
-  { key: 'name', header: '상품', render: (product) => <strong>{product.name}</strong> },
-  { key: 'type', header: '가입 유형', render: enrollmentType },
-  { key: 'refund', header: '유형', render: (product) => product.refund },
-  { key: 'period', header: '보험기간', render: (product) => product.term },
-  { key: 'availability', header: '가입 여부', render: subscriptionLabel },
-];
-
-export function ProductCompareDialog({
-  products,
-  onClose,
-}: {
-  products: InsuranceProduct[];
-  onClose: () => void;
-}) {
-  return (
-    <ProductDialog title="상품 비교" onClose={onClose} wide>
-      <Table columns={comparisonColumns} rows={products} rowKey={(product) => product.id} />
     </ProductDialog>
   );
 }
