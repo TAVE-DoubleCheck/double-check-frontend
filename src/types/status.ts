@@ -17,7 +17,8 @@ export type ClaimStatus =
   | 'REVIEWING' // 심사중
   | 'APPROVED' // 승인
   | 'REJECTED' // 거절
-  | 'PAID'; // 지급
+  | 'PAID' // 지급 (사망)
+  | 'CLOSED'; // 처리 완료 (장해 승인 → 납입면제 처리)
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   APPLIED: '청약',
@@ -35,4 +36,5 @@ export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
   APPROVED: '승인',
   REJECTED: '거절',
   PAID: '지급',
+  CLOSED: '처리 완료',
 };
