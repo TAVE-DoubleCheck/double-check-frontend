@@ -35,7 +35,7 @@ export function Sidebar({ compact = false }: { compact?: boolean }) {
       <p className={cn('text-ink-muted mb-3 px-1 text-xs', compact && 'max-lg:sr-only')}>
         {menu.groupLabel}
       </p>
-      <nav className={cn('flex flex-col gap-1', compact && 'max-lg:flex-row max-lg:flex-wrap')}>
+      <nav className={cn('flex flex-col gap-1', compact && 'max-lg:grid max-lg:grid-cols-3')}>
         {menu.items.map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
@@ -43,6 +43,7 @@ export function Sidebar({ compact = false }: { compact?: boolean }) {
             className={({ isActive }) =>
               cn(
                 itemClass,
+                compact && 'max-lg:justify-center max-lg:px-1.5',
                 isActive
                   ? 'bg-primary font-semibold text-white'
                   : 'text-ink-sub hover:bg-surface hover:text-ink',
