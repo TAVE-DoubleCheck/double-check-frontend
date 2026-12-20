@@ -42,6 +42,9 @@ npm run dev
 
 - **빠른 로그인**: 로그인 화면 왼쪽 아래 노란 박스에서 `고객` / `직원` 버튼
 - **테스트 계정**: `customer@test.com` / `staff@test.com` (비밀번호 `test1234`)
+  - `lapsed@test.com`: 보험료 미납으로 실효된 계약 (13 계약 실효 화면)
+  - `new@test.com`: 계약·청구가 없는 새 고객 (05-3 빈 상태)
+- 납부·자동이체·청구 신청 결과는 localStorage(`dc_mock_insurance_계정번호`)에, 마이페이지에서 바꾼 이메일·비밀번호는 `dc_mock_account_overrides`에 남아요
 - 회원가입한 계정은 브라우저 localStorage(`dc_mock_accounts`)에 저장됩니다
 - `npm run dev`에서만 켜지고, `npm run build` 결과물에는 목업 코드와 서비스워커가 들어가지 않습니다
 

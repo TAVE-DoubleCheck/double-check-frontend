@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { tokenStorage } from '@/auth/tokenStorage';
 import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
@@ -11,6 +10,7 @@ import { productComparePath, ROUTES, subscribePath } from '@/constants/routes';
 import type { Role } from '@/types/auth';
 import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
 import { ProductLoginDialog, type ProductIntent } from './products/ProductDialogs';
+import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
 import { ProductCard, ProductCompareBar, ProductDetails } from './products/ProductPanels';
 
 const CATEGORY_TABS: TabItem<ProductCategory>[] = [
@@ -22,16 +22,6 @@ const COMPARE_LIMIT = 3;
 const PENDING_PRODUCT_KEY = 'dc_pending_product';
 const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
-function readFavorites(storageKey: string | undefined) {
-  try {
-    const stored: unknown = storageKey ? JSON.parse(localStorage.getItem(storageKey) ?? '[]') : [];
-    if (!Array.isArray(stored)) return new Set<string>();
-    return new Set(products.map(({ id }) => id).filter((id) => stored.includes(id)));
-  } catch {
-    return new Set<string>();
-  }
-}
-
 function revealProductDetails(element: HTMLElement | null) {
   element?.focus({ preventScroll: true });
   element?.scrollIntoView({ block: 'start' });
@@ -39,11 +29,7 @@ function revealProductDetails(element: HTMLElement | null) {
 
 export function ProductListPage() {
   const { user } = useAuth();
-  const accountId =
-    user?.role === 'CUSTOMER'
-      ? /^mock-token-(\d+)$/.exec(tokenStorage.getToken() ?? '')?.[1]
-      : null;
-  const storageKey = accountId ? `dc_product_favorites_${accountId}` : undefined;
+  const storageKey = favoriteStorageKey(user);
 
   return (
     <ProductCatalog
@@ -100,7 +86,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   }, [navigate, pendingProduct, searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (storageKey) localStorage.setItem(storageKey, JSON.stringify([...favoriteIds]));
+    writeFavorites(storageKey, favoriteIds);
   }, [favoriteIds, storageKey]);
 
   useEffect(() => {

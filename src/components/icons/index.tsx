@@ -145,3 +145,15 @@ export const ArrowUpRightIcon = (p: IconProps) => (
     <path d="M7 17 17 7M8 7h9v9" />
   </Base>
 );
+/** 느낌표 원 (13 계약 실효 안내) */
+export const AlertCircleIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.5h.01" />
+  </Base>
+);
+export const HeartIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
+  <Base {...p} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+  </Base>
+);

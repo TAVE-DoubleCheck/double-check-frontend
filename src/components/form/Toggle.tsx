@@ -7,6 +7,7 @@ export function Toggle({
   label,
   disabled = false,
   showStateText = true,
+  hideLabel = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -14,10 +15,12 @@ export function Toggle({
   disabled?: boolean;
   /** 오른쪽에 "켜짐 / 꺼짐" 표시 */
   showStateText?: boolean;
+  /** label을 화면에서는 숨기고 스크린리더에만 읽힘 (마이페이지 알림 설정처럼 옆에 이름이 따로 있을 때) */
+  hideLabel?: boolean;
 }) {
   return (
     <label className={cn('inline-flex items-center gap-3', disabled && 'opacity-40')}>
-      {label && <span className="text-ink-sub text-sm">{label}</span>}
+      {label && !hideLabel && <span className="text-ink-sub text-sm">{label}</span>}
       <button
         type="button"
         role="switch"

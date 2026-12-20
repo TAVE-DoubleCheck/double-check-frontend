@@ -60,7 +60,7 @@ function ProductTags({ product }: { product: InsuranceProduct }) {
 interface ProductCardProps extends FavoriteButtonProps {
   isSelected: boolean;
   isCompared: boolean;
-  isRecommended: boolean;
+  isRecommended?: boolean;
   onSelect: () => void;
   onCompare: () => void;
 }
