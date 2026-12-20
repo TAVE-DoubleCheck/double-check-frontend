@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { tokenStorage } from '@/auth/tokenStorage';
 import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
@@ -19,6 +18,7 @@ import {
   type ProductCategory,
 } from './products/productCatalog';
 import { FavoriteLoginDialog, ProductCompareDialog } from './products/ProductDialogs';
+import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
 import { ProductCard, ProductDetails } from './products/ProductPanels';
 
 const CATEGORY_TABS: TabItem<ProductCategory>[] = [
@@ -30,23 +30,9 @@ const COMPARE_LIMIT = 3;
 const PENDING_PRODUCT_KEY = 'dc_pending_product';
 type ProductIntent = 'favorite' | 'subscribe';
 
-function readFavorites(storageKey: string | undefined) {
-  try {
-    const stored: unknown = storageKey ? JSON.parse(localStorage.getItem(storageKey) ?? '[]') : [];
-    if (!Array.isArray(stored)) return new Set<string>();
-    return new Set(products.map(({ id }) => id).filter((id) => stored.includes(id)));
-  } catch {
-    return new Set<string>();
-  }
-}
-
 export function ProductListPage() {
   const { user } = useAuth();
-  const accountId =
-    user?.role === 'CUSTOMER'
-      ? /^mock-token-(\d+)$/.exec(tokenStorage.getToken() ?? '')?.[1]
-      : null;
-  const storageKey = accountId ? `dc_product_favorites_${accountId}` : undefined;
+  const storageKey = favoriteStorageKey(user);
 
   return (
     <ProductCatalog
@@ -97,7 +83,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   }, [navigate, pendingProduct, searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (storageKey) localStorage.setItem(storageKey, JSON.stringify([...favoriteIds]));
+    writeFavorites(storageKey, favoriteIds);
   }, [favoriteIds, storageKey]);
 
   const categoryParam = searchParams.get('category');

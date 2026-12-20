@@ -10,9 +10,9 @@ export const ROUTES = {
   // 가입자 (고객)
   PRODUCTS: '/products', // 01 보험 상품 · 01-1 프로필 메뉴
   SUBSCRIBE: '/products/:productId/subscribe', // 04 가입하기 · 04-1~4 · 12 가입 불가 조합
-  MY_CONTRACTS: '/my/contracts', // 05 내 계약 · 13 계약 실효
+  MY_CONTRACTS: '/my/contracts', // 05 내 보험(찜한 상품 탭) · 05-1 내 계약 탭 · 05-2/05-3 빈 상태 · 13 계약 실효
   CLAIM_NEW: '/my/claims/new', // 06 보험금 청구 · 06-1 · 06-2
-  MY_PAGE: '/my/profile', // 마이페이지 (프로필 메뉴의 내 정보 · 비밀번호 변경)
+  MY_PAGE: '/my/profile', // 19 마이페이지 (프로필 메뉴의 내 정보 · 비밀번호 변경)
 
   // 백오피스 (직원) — 디자인 변경 가능성 있음
   ADMIN_CLAIMS: '/admin/claims', // 07 청구 목록 · 07-1 프로필 메뉴
@@ -24,6 +24,10 @@ export const ROUTES = {
 
 export const subscribePath = (productId: string | number) =>
   ROUTES.SUBSCRIBE.replace(':productId', String(productId));
+
+/** 05 내 보험의 탭 (?tab=favorites | contracts) */
+export const myInsurancePath = (tab: 'favorites' | 'contracts', contractId?: string) =>
+  `${ROUTES.MY_CONTRACTS}?tab=${tab}${contractId ? `&contractId=${contractId}` : ''}`;
 
 export const claimDetailPath = (claimId: string | number) =>
   ROUTES.ADMIN_CLAIM_DETAIL.replace(':claimId', String(claimId));
