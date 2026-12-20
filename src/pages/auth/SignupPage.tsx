@@ -10,7 +10,9 @@ import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
 import { useSystemDate } from '@/hooks/useSystemDate';
 import type { SignupRequest } from '@/types/auth';
+import { cn } from '@/utils/cn';
 import { AuthCard } from './AuthCard';
+import styles from './AuthPage.module.css';
 import { getBirthDateError, getEmailError } from './authValidation';
 
 const initialForm: SignupRequest = {
@@ -73,57 +75,62 @@ export function SignupPage() {
   return (
     <AuthCard activePath={ROUTES.SIGNUP} title="회원가입">
       <form noValidate aria-labelledby="auth-title" onSubmit={handleSubmit}>
-        <fieldset disabled={submitting} className="min-w-0 space-y-5">
-          <TextField
-            name="email"
-            label="이메일"
-            type="email"
-            placeholder="이메일을 입력하세요"
-            autoComplete="username"
-            required
-            value={form.loginId}
-            onChange={(event) => update('loginId', event.target.value)}
-            errorMessage={errors.loginId}
-          />
-          <PasswordField
-            name="password"
-            label="비밀번호"
-            placeholder="비밀번호를 입력하세요"
-            autoComplete="new-password"
-            required
-            value={form.password}
-            onChange={(event) => update('password', event.target.value)}
-            errorMessage={errors.password}
-          />
-          <TextField
-            name="name"
-            label="이름"
-            placeholder="이름을 입력하세요"
-            autoComplete="name"
-            required
-            value={form.name}
-            onChange={(event) => update('name', event.target.value)}
-            errorMessage={errors.name}
-          />
-          <div className="grid gap-4 min-[421px]:grid-cols-2">
-            <DatePicker
-              label="생년월일"
-              value={form.birthDate || null}
-              maxDate={systemDate}
-              onChange={(value) => update('birthDate', value)}
-              errorMessage={errors.birthDate}
-              className="max-[420px]:[&_[aria-pressed]]:size-8 max-[420px]:[&_[role=dialog]]:w-full max-[420px]:[&_[role=dialog]]:p-3"
+        <fieldset disabled={submitting} className="grid min-w-0 gap-5">
+          <div className="grid gap-[26px]">
+            <TextField
+              name="email"
+              label="이메일"
+              type="email"
+              placeholder="이메일을 입력하세요"
+              autoComplete="username"
+              required
+              value={form.loginId}
+              onChange={(event) => update('loginId', event.target.value)}
+              errorMessage={errors.loginId}
             />
-            <RadioGroup
-              name="gender"
-              label="성별"
-              options={genderOptions}
-              value={form.gender}
-              onChange={(value) => update('gender', value)}
+            <PasswordField
+              name="password"
+              label="비밀번호"
+              placeholder="비밀번호를 입력하세요"
+              autoComplete="new-password"
+              required
+              value={form.password}
+              onChange={(event) => update('password', event.target.value)}
+              errorMessage={errors.password}
             />
-            <p className="text-ink-sub text-xs min-[421px]:col-span-2">
-              생년월일과 성별은 보험료 계산에 사용됩니다.
-            </p>
+            <TextField
+              name="name"
+              label="이름"
+              placeholder="이름을 입력하세요"
+              autoComplete="name"
+              required
+              value={form.name}
+              onChange={(event) => update('name', event.target.value)}
+              errorMessage={errors.name}
+            />
+            <div className="grid gap-x-4 gap-y-6 min-[421px]:grid-cols-2">
+              <DatePicker
+                label="생년월일"
+                value={form.birthDate || null}
+                maxDate={systemDate}
+                onChange={(value) => update('birthDate', value)}
+                errorMessage={errors.birthDate}
+                className={cn(
+                  styles.birthDate,
+                  'max-[420px]:[&_[aria-pressed]]:size-8 max-[420px]:[&_[role=dialog]]:w-full max-[420px]:[&_[role=dialog]]:p-3',
+                )}
+              />
+              <RadioGroup
+                name="gender"
+                label="성별"
+                options={genderOptions}
+                value={form.gender}
+                onChange={(value) => update('gender', value)}
+              />
+              <p className="text-ink-sub text-xs min-[421px]:col-span-2">
+                생년월일과 성별은 보험료 계산에 사용됩니다.
+              </p>
+            </div>
           </div>
           {errors.request && (
             <p role="alert" className="text-danger text-sm">

@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { ROUTES } from '@/constants/routes';
+import { cn } from '@/utils/cn';
+import styles from './AuthPage.module.css';
 
 const AUTH_TABS = [
   { value: ROUTES.LOGIN, label: '로그인' },
@@ -21,14 +23,17 @@ export function AuthCard({ activePath, title, description, children }: AuthCardP
   const { state } = useLocation();
 
   return (
-    <Card padding="none" className="w-full max-w-[480px] rounded-3xl p-6 sm:p-10">
-      <div className="mb-6 text-center">
-        <h1 id="auth-title" className="text-ink text-[28px] leading-tight font-bold">
+    <Card
+      padding="none"
+      className={cn(styles.card, 'w-full max-w-[480px] rounded-3xl p-6 sm:p-10')}
+    >
+      <div className="mb-[26px] text-center">
+        <h1 id="auth-title" className="text-ink text-[32px] leading-10 font-bold">
           {title}
         </h1>
-        {description && <p className="text-ink-sub mt-2 text-sm">{description}</p>}
+        {description && <p className="text-ink-sub mt-3 text-sm">{description}</p>}
       </div>
-      <div className="mb-6">
+      <div className="mb-[26px]">
         <SegmentedControl
           options={AUTH_TABS}
           value={activePath}

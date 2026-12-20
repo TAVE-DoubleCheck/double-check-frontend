@@ -7,6 +7,7 @@ import { Button } from '@/components/common/Button';
 import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
 import { AuthCard } from './AuthCard';
+import styles from './AuthPage.module.css';
 import { getEmailError } from './authValidation';
 
 interface LoginErrors {
@@ -61,44 +62,54 @@ export function LoginPage() {
       description="더블체크에서 내 보험을 확인하세요."
     >
       <form noValidate aria-labelledby="auth-title" onSubmit={handleSubmit}>
-        <fieldset disabled={submitting} className="min-w-0 space-y-5">
-          <TextField
-            name="email"
-            label="이메일"
-            type="email"
-            placeholder="이메일을 입력하세요"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setErrors((current) => ({
-                ...current,
-                email: undefined,
-                credentials: undefined,
-                request: undefined,
-              }));
-            }}
-            errorMessage={errors.email}
-          />
-          <PasswordField
-            name="password"
-            label="비밀번호"
-            placeholder="비밀번호를 입력하세요"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setErrors((current) => ({
-                ...current,
-                password: undefined,
-                credentials: undefined,
-                request: undefined,
-              }));
-            }}
-            errorMessage={errors.password ?? errors.credentials}
-          />
+        <fieldset disabled={submitting} className="grid min-w-0 gap-5">
+          <div className="grid gap-[26px]">
+            <TextField
+              name="email"
+              label="이메일"
+              type="email"
+              placeholder="이메일을 입력하세요"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setErrors((current) => ({
+                  ...current,
+                  email: undefined,
+                  credentials: undefined,
+                  request: undefined,
+                }));
+              }}
+              errorMessage={errors.email}
+            />
+            <PasswordField
+              name="password"
+              label="비밀번호"
+              placeholder="비밀번호를 입력하세요"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setErrors((current) => ({
+                  ...current,
+                  password: undefined,
+                  credentials: undefined,
+                  request: undefined,
+                }));
+              }}
+              className={errors.credentials ? styles.credentialError : undefined}
+              aria-describedby={errors.credentials ? 'login-credentials-error' : undefined}
+              errorMessage={
+                errors.credentials ? (
+                  <span id="login-credentials-error">{errors.credentials}</span>
+                ) : (
+                  errors.password
+                )
+              }
+            />
+          </div>
           {errors.request && (
             <p role="alert" className="text-danger text-sm">
               {errors.request}
