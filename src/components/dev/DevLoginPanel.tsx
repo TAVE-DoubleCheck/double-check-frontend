@@ -27,7 +27,7 @@ export function DevLoginPanel() {
   };
 
   return (
-    <div className="fixed bottom-5 left-5 z-50 w-64 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-4 text-sm">
+    <div className="mx-auto mb-6 w-64 max-w-[calc(100%-2rem)] rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-4 text-sm lg:fixed lg:bottom-5 lg:left-5 lg:z-50 lg:m-0">
       <p className="font-semibold text-amber-800">개발용 빠른 로그인</p>
       <p className="mt-1 text-xs text-amber-700">목업 API 사용 중 (배포에는 안 나와요)</p>
       <div className="mt-3 flex gap-2">

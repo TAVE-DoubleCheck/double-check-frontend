@@ -6,6 +6,7 @@ import { homePathByRole, useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/common/Button';
 import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
+import { IS_MOCK_ENABLED } from '@/mocks/config';
 import { AuthCard } from './AuthCard';
 import styles from './AuthPage.module.css';
 import { getEmailError } from './authValidation';
@@ -32,14 +33,24 @@ export function LoginPage() {
     event.preventDefault();
     if (submitting) return;
 
-    const loginId = email.trim();
-    const emailError = getEmailError(loginId);
+    let loginId = email.trim();
+    let emailError = getEmailError(loginId);
     const passwordError = password ? undefined : '비밀번호를 입력해 주세요.';
-    setErrors({ email: emailError, password: passwordError });
-    if (emailError || passwordError) return;
 
     setSubmitting(true);
     try {
+      // 이메일 검사 도입 전에 만들어 둔 목업 계정도 기존 아이디로 로그인할 수 있다.
+      if (import.meta.env.DEV && IS_MOCK_ENABLED && email && (emailError || email !== loginId)) {
+        const { findAccount } = await import('@/mocks/data/accounts');
+        if (findAccount(email)) {
+          loginId = email;
+          emailError = undefined;
+        }
+      }
+
+      setErrors({ email: emailError, password: passwordError });
+      if (emailError || passwordError) return;
+
       const user = await login({ loginId, password });
       navigate(from ?? homePathByRole(user.role), { replace: true });
     } catch (error) {
