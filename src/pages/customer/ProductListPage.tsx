@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { useAuth } from '@/auth/useAuth';
@@ -123,6 +123,14 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
     .map((id) => products.find((product) => product.id === id))
     .filter((product) => product !== undefined);
 
+  const clearSelectedProduct = useCallback(() => {
+    if (!selectedId) return;
+
+    const next = new URLSearchParams(searchParams);
+    next.delete('productId');
+    setSearchParams(next, { replace: true, preventScrollReset: true });
+  }, [searchParams, selectedId, setSearchParams]);
+
   useEffect(() => {
     if (!focusDetailsOnSelect.current || !selectedProduct) return;
     focusDetailsOnSelect.current = false;
@@ -143,14 +151,12 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
         return;
       }
 
-      const next = new URLSearchParams(searchParams);
-      next.delete('productId');
-      setSearchParams(next, { replace: true, preventScrollReset: true });
+      clearSelectedProduct();
     };
 
     document.addEventListener('click', clearSelectionOnBackgroundClick);
     return () => document.removeEventListener('click', clearSelectionOnBackgroundClick);
-  }, [searchParams, selectedId, setSearchParams]);
+  }, [clearSelectedProduct, selectedId]);
 
   const changeQuery = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -285,6 +291,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
               onClear={() => {
                 setComparedIds([]);
                 setCompareLimitShown(false);
+                clearSelectedProduct();
               }}
               onCompare={() => navigate(productComparePath(comparedIds))}
             />
