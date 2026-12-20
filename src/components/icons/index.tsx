@@ -157,3 +157,17 @@ export const HeartIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) =>
     <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
   </Base>
 );
+/** 빼기 원 (08 자동 점검 "해당 없음") */
+export const MinusCircleIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12h8" />
+  </Base>
+);
+/** 엑스 원 (08 자동 점검 "실패") */
+export const XCircleIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m9 9 6 6M15 9l-6 6" />
+  </Base>
+);

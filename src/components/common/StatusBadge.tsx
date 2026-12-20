@@ -26,6 +26,7 @@ const CLAIM_TONE: Record<ClaimStatus, ChipTone> = {
   APPROVED: 'neutral',
   REJECTED: 'dark',
   PAID: 'neutral',
+  CLOSED: 'muted',
 };
 
 type Props = { type: 'contract'; status: ContractStatus } | { type: 'claim'; status: ClaimStatus };
