@@ -2,6 +2,7 @@ import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { Chip } from '@/components/common/Chip';
 import { Tag } from '@/components/common/Tag';
+import { DocumentIcon } from '@/components/icons';
 import type { Role } from '@/types/auth';
 import { cn } from '@/utils/cn';
 import {
@@ -231,6 +232,29 @@ export function ProductCompareBar({
 interface ProductDetailsProps extends FavoriteButtonProps {
   role?: Role;
   onSubscribe: () => void;
+}
+
+/** 01-0: 아직 상품을 선택하지 않은 경우의 상세 패널. */
+export function ProductEmptyDetails() {
+  return (
+    <div className="border-line flex flex-col items-center justify-center gap-3 rounded-3xl border-[1.5px] border-dashed bg-white px-6 py-10 text-center 2xl:px-10 2xl:py-14">
+      <div className="bg-primary-light text-primary flex size-20 items-center justify-center rounded-full">
+        <DocumentIcon size={36} />
+      </div>
+      <h2 id="product-detail-title" className="text-ink text-xl font-bold">
+        상품을 선택해 보세요
+      </h2>
+      <div className="text-ink-sub text-[15px] leading-6 break-keep">
+        <p>
+          <span className="hidden xl:inline">왼쪽 </span>목록에서 상품을 누르면
+        </p>
+        <p>보장 내용과 가입 조건을 여기서 바로 볼 수 있어요.</p>
+      </div>
+      <Button variant="outline" size="lg" disabled className="max-w-full">
+        <span aria-hidden="true">✦</span> 내 조건으로 추천받기
+      </Button>
+    </div>
+  );
 }
 
 export function ProductDetails({
