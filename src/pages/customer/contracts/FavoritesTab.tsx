@@ -1,14 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/common/Button';
-import { Card } from '@/components/common/Card';
-import { Tag } from '@/components/common/Tag';
 import { HeartIcon } from '@/components/icons';
-import { ROUTES } from '@/constants/routes';
+import { productComparePath, ROUTES } from '@/constants/routes';
+import { cn } from '@/utils/cn';
 import { products } from '../products/productCatalog';
-import { ProductCompareDialog } from '../products/ProductDialogs';
-import { ProductCard } from '../products/ProductPanels';
+import { ProductCard, ProductCompareBar } from '../products/ProductPanels';
 import { EmptyGuide } from './EmptyGuide';
+import '../products/product-page.css';
 
 const COMPARE_LIMIT = 3;
 
@@ -26,10 +24,17 @@ export function FavoritesTab({
   const navigate = useNavigate();
   const [comparedIds, setComparedIds] = useState<string[]>([]);
   const [compareLimitShown, setCompareLimitShown] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
+
+  useEffect(() => {
+    if (!compareLimitShown) return;
+    const timeoutId = window.setTimeout(() => setCompareLimitShown(false), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [compareLimitShown]);
 
   const favorites = products.filter(({ id }) => favoriteIds.has(id));
-  const comparedProducts = favorites.filter(({ id }) => comparedIds.includes(id));
+  const comparedProducts = comparedIds
+    .map((id) => favorites.find((product) => product.id === id))
+    .filter((product) => product !== undefined);
 
   if (favorites.length === 0) {
     return (
@@ -41,28 +46,38 @@ export function FavoritesTab({
     );
   }
 
+  const removeComparedProduct = (productId: string) => {
+    setComparedIds((ids) => ids.filter((id) => id !== productId));
+    setCompareLimitShown(false);
+  };
+
   const handleCompare = (productId: string) => {
     if (comparedIds.includes(productId)) {
-      setComparedIds(comparedIds.filter((id) => id !== productId));
-      setCompareLimitShown(false);
-    } else if (comparedIds.length === COMPARE_LIMIT) {
+      removeComparedProduct(productId);
+    } else if (comparedProducts.length === COMPARE_LIMIT) {
       setCompareLimitShown(true);
     } else {
-      setComparedIds([...comparedIds, productId]);
+      setComparedIds([...comparedProducts.map(({ id }) => id), productId]);
       setCompareLimitShown(false);
     }
   };
 
   const handleFavorite = (productId: string) => {
-    setComparedIds((ids) => ids.filter((id) => id !== productId));
+    removeComparedProduct(productId);
     onToggleFavorite(productId);
   };
 
   return (
-    <div className="@container">
-      <ul className="grid gap-4 @[34rem]:grid-cols-2 @[70rem]:grid-cols-3">
+    <div
+      className={cn(
+        'product-page @container grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,min(33%,520px))] xl:gap-x-5 2xl:gap-x-6',
+        comparedProducts.length > 0 &&
+          'xl:min-h-[600px] xl:grid-rows-[auto_auto_1fr] 2xl:min-h-[744px]',
+      )}
+    >
+      <ul className="col-span-full grid gap-4 @[34rem]:grid-cols-2 @[70rem]:grid-cols-3">
         {favorites.map((product) => (
-          <li key={product.id} className="min-w-0">
+          <li key={product.id} className="@container/product-card min-w-0">
             <ProductCard
               product={product}
               isSelected={false}
@@ -75,46 +90,20 @@ export function FavoritesTab({
           </li>
         ))}
       </ul>
-      <p className="text-ink-sub mt-4 text-xs">찜한 상품도 비교 체크로 바로 비교할 수 있어요</p>
+      <p className="text-ink-sub col-span-full mt-4 text-xs">찜한 상품도 비교 체크로 바로 비교할 수 있어요</p>
 
       {comparedProducts.length > 0 && (
-        <Card padding="md" className="sticky bottom-4 z-20 mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-ink text-sm font-semibold" role="status">
-                비교할 상품 {comparedProducts.length}/{COMPARE_LIMIT}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {comparedProducts.map((product) => (
-                  <Tag key={product.id}>{product.name}</Tag>
-                ))}
-              </div>
-              {compareLimitShown && (
-                <p className="text-danger text-sm" role="alert">
-                  최대 3개 상품까지 비교할 수 있어요.
-                </p>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setComparedIds([]);
-                  setCompareLimitShown(false);
-                }}
-              >
-                비우기
-              </Button>
-              <Button disabled={comparedProducts.length < 2} onClick={() => setCompareOpen(true)}>
-                비교하기
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {compareOpen && (
-        <ProductCompareDialog products={comparedProducts} onClose={() => setCompareOpen(false)} />
+        <ProductCompareBar
+          products={comparedProducts}
+          limit={COMPARE_LIMIT}
+          limitShown={compareLimitShown}
+          onRemove={removeComparedProduct}
+          onClear={() => {
+            setComparedIds([]);
+            setCompareLimitShown(false);
+          }}
+          onCompare={() => navigate(productComparePath(comparedProducts.map(({ id }) => id)))}
+        />
       )}
     </div>
   );
