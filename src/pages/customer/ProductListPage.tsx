@@ -6,10 +6,9 @@ import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/StateViews';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
-import { productComparePath, ROUTES, subscribePath } from '@/constants/routes';
+import { productComparePath, subscribePath } from '@/constants/routes';
 import type { Role } from '@/types/auth';
 import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
-import { ProductLoginDialog, type ProductIntent } from './products/ProductDialogs';
 import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
 import { ProductCard, ProductCompareBar, ProductDetails } from './products/ProductPanels';
 
@@ -19,7 +18,6 @@ const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'disease', label: '질병' },
 ];
 const COMPARE_LIMIT = 3;
-const PENDING_PRODUCT_KEY = 'dc_pending_product';
 const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 function revealProductDetails(element: HTMLElement | null) {
@@ -29,61 +27,21 @@ function revealProductDetails(element: HTMLElement | null) {
 
 export function ProductListPage() {
   const { user } = useAuth();
+  if (!user) return null;
   const storageKey = favoriteStorageKey(user);
 
-  return (
-    <ProductCatalog
-      key={storageKey ?? user?.role ?? 'guest'}
-      role={user?.role}
-      storageKey={storageKey}
-    />
-  );
+  return <ProductCatalog key={storageKey ?? user.role} role={user.role} storageKey={storageKey} />;
 }
 
-function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string }) {
+function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const listRef = useRef<HTMLElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const focusDetailsOnSelect = useRef(false);
-  const [loginAction, setLoginAction] = useState<{ productId: string; intent: ProductIntent }>();
   const [compareLimitShown, setCompareLimitShown] = useState(false);
-  const [pendingProduct] = useState(() => {
-    if (role !== 'CUSTOMER') return undefined;
-
-    const search = new URLSearchParams(sessionStorage.getItem(PENDING_PRODUCT_KEY) ?? '');
-    const intent = search.get('intent');
-    const productId = search.get('intentProductId') ?? search.get('productId');
-    const product = products.find(({ id }) => id === productId);
-    if (!product || (intent !== 'favorite' && intent !== 'subscribe' && intent !== 'compare')) {
-      return undefined;
-    }
-
-    search.delete('intent');
-    search.delete('intentProductId');
-    return { product, intent, search };
-  });
-  const [comparedIds, setComparedIds] = useState<string[]>(() =>
-    pendingProduct?.intent === 'compare' ? [pendingProduct.product.id] : [],
-  );
-  const [favoriteIds, setFavoriteIds] = useState(() => {
-    const favorites = readFavorites(storageKey);
-    if (pendingProduct?.intent === 'favorite') favorites.add(pendingProduct.product.id);
-    return favorites;
-  });
-
-  useEffect(() => {
-    if (!pendingProduct || !sessionStorage.getItem(PENDING_PRODUCT_KEY)) return;
-
-    if (pendingProduct.intent === 'subscribe' && pendingProduct.product.canSubscribe) {
-      sessionStorage.removeItem(PENDING_PRODUCT_KEY);
-      navigate(subscribePath(pendingProduct.product.id), { replace: true });
-    } else if (searchParams.toString() !== pendingProduct.search.toString()) {
-      setSearchParams(pendingProduct.search, { replace: true, preventScrollReset: true });
-    } else {
-      sessionStorage.removeItem(PENDING_PRODUCT_KEY);
-    }
-  }, [navigate, pendingProduct, searchParams, setSearchParams]);
+  const [comparedIds, setComparedIds] = useState<string[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState(() => readFavorites(storageKey));
 
   useEffect(() => {
     writeFavorites(storageKey, favoriteIds);
@@ -164,10 +122,6 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   };
 
   const handleFavorite = (productId: string) => {
-    if (!role) {
-      setLoginAction({ productId, intent: 'favorite' });
-      return;
-    }
     if (role !== 'CUSTOMER') return;
 
     selectProduct(productId);
@@ -179,29 +133,12 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
     });
   };
 
-  const goToAuth = (
-    path: typeof ROUTES.LOGIN | typeof ROUTES.SIGNUP,
-    productId: string,
-    intent: ProductIntent,
-  ) => {
-    const returnParams = new URLSearchParams(searchParams);
-    returnParams.set('productId', productId);
-    returnParams.set('intentProductId', productId);
-    returnParams.set('intent', intent);
-    sessionStorage.setItem(PENDING_PRODUCT_KEY, returnParams.toString());
-    navigate(path);
-  };
-
   const removeComparedProduct = (productId: string) => {
     setComparedIds((previous) => previous.filter((id) => id !== productId));
     setCompareLimitShown(false);
   };
 
   const handleCompare = (productId: string) => {
-    if (!role) {
-      setLoginAction({ productId, intent: 'compare' });
-      return;
-    }
     if (comparedIds.includes(productId)) {
       selectProduct(productId);
       removeComparedProduct(productId);
@@ -310,22 +247,11 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
               onFavorite={() => handleFavorite(selectedProduct.id)}
               onSubscribe={() => {
                 if (role === 'CUSTOMER') navigate(subscribePath(selectedProduct.id));
-                else if (!role)
-                  setLoginAction({ productId: selectedProduct.id, intent: 'subscribe' });
               }}
             />
           </aside>
         )}
       </div>
-
-      {loginAction && (
-        <ProductLoginDialog
-          intent={loginAction.intent}
-          onClose={() => setLoginAction(undefined)}
-          onLogin={() => goToAuth(ROUTES.LOGIN, loginAction.productId, loginAction.intent)}
-          onSignup={() => goToAuth(ROUTES.SIGNUP, loginAction.productId, loginAction.intent)}
-        />
-      )}
     </div>
   );
 }

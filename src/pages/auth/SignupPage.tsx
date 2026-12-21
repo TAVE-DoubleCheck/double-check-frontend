@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { authApi } from '@/api/auth';
 import { getErrorMessage } from '@/api/client';
 import { Button } from '@/components/common/Button';
@@ -32,7 +32,6 @@ type SignupErrors = Partial<Record<keyof SignupRequest | 'request', string>>;
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { state } = useLocation();
   const systemDate = useSystemDate();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState<SignupErrors>({});
@@ -60,7 +59,7 @@ export function SignupPage() {
     setSubmitting(true);
     try {
       await authApi.signup(request);
-      navigate(ROUTES.LOGIN, { replace: true, state });
+      navigate(ROUTES.LOGIN, { replace: true });
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 409) {
         setErrors({ loginId: getErrorMessage(error, '이미 가입된 이메일입니다.') });
