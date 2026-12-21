@@ -39,17 +39,3 @@ export function getErrorMessage(error: unknown, fallback = '요청 처리 중 �
   }
   return fallback;
 }
-
-/** 백엔드 에러 응답 { code, message, details } 그대로 꺼내기 (409 분기 등) */
-export interface ApiErrorBody {
-  code?: string;
-  message?: string;
-  details?: Record<string, unknown>;
-}
-
-export function getErrorBody(error: unknown): ApiErrorBody | null {
-  if (axios.isAxiosError<ApiErrorBody>(error)) {
-    return error.response?.data ?? null;
-  }
-  return null;
-}

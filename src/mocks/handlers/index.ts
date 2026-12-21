@@ -1,7 +1,4 @@
-import { adminHandlers } from '@/mocks/handlers/admin';
 import { authHandlers } from '@/mocks/handlers/auth';
-import { insuranceHandlers } from '@/mocks/handlers/insurance';
-import { memberHandlers } from '@/mocks/handlers/members';
 
 /**
  * 모든 목업 핸들러 모음.
@@ -9,9 +6,4 @@ import { memberHandlers } from '@/mocks/handlers/members';
  *   예) import { productHandlers } from '@/mocks/handlers/products';
  *       export const handlers = [...authHandlers, ...productHandlers];
  */
-export const handlers = [
-  ...authHandlers,
-  ...insuranceHandlers,
-  ...memberHandlers,
-  ...adminHandlers,
-];
+export const handlers = [...authHandlers];

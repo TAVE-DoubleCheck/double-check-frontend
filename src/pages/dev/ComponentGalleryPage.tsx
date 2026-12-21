@@ -35,14 +35,7 @@ const CONTRACT_STATUSES: ContractStatus[] = [
   'TERMINATED',
   'NOT_ESTABLISHED',
 ];
-const CLAIM_STATUSES: ClaimStatus[] = [
-  'RECEIVED',
-  'REVIEWING',
-  'APPROVED',
-  'REJECTED',
-  'PAID',
-  'CLOSED',
-];
+const CLAIM_STATUSES: ClaimStatus[] = ['RECEIVED', 'REVIEWING', 'APPROVED', 'REJECTED', 'PAID'];
 
 const PAYOUTS = [
   { id: 'P-0019', receiver: '이가족(배우자)', amount: 30_000_000, claimId: 'CL-0042', done: true },

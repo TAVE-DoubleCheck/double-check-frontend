@@ -3,7 +3,7 @@
  * TODO(백엔드 연결): 시스템 시계 API가 나오면 React Query로 불러오고,
  *       ⑦ 시스템 관리에서 날짜를 옮기면 queryKey ['systemDate']를 무효화하세요.
  */
-export const MOCK_SYSTEM_DATE = '2027-02-03';
+const MOCK_SYSTEM_DATE = '2027-02-03';
 
 export function useSystemDate() {
   return MOCK_SYSTEM_DATE;
