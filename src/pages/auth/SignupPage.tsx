@@ -10,6 +10,7 @@ import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
 import { useSystemDate } from '@/hooks/useSystemDate';
 import type { SignupRequest } from '@/types/auth';
+import { cn } from '@/utils/cn';
 import { AuthCard } from './AuthCard';
 import styles from './AuthPage.module.css';
 import { getBirthDateError, getEmailError } from './authValidation';
@@ -75,7 +76,7 @@ export function SignupPage() {
     <AuthCard activePath={ROUTES.SIGNUP} title="회원가입">
       <form noValidate aria-labelledby="auth-title" onSubmit={handleSubmit}>
         <fieldset disabled={submitting} className="grid min-w-0 gap-5">
-          <div className="grid gap-[26px]">
+          <div className={styles.fields}>
             <TextField
               name="email"
               label="이메일"
@@ -107,7 +108,7 @@ export function SignupPage() {
               onChange={(event) => update('name', event.target.value)}
               errorMessage={errors.name}
             />
-            <div className="grid gap-x-4 gap-y-6 min-[421px]:grid-cols-2">
+            <div className={cn(styles.birthGender, 'grid gap-x-4 gap-y-5 min-[421px]:grid-cols-2')}>
               <DatePicker
                 label="생년월일"
                 value={form.birthDate || null}
@@ -123,7 +124,7 @@ export function SignupPage() {
                 value={form.gender}
                 onChange={(value) => update('gender', value)}
               />
-              <p className="text-ink-sub text-xs min-[421px]:col-span-2">
+              <p className="text-ink-sub text-xs leading-5 min-[421px]:col-span-2">
                 생년월일과 성별은 보험료 계산에 사용됩니다.
               </p>
             </div>

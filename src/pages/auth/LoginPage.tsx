@@ -74,7 +74,7 @@ export function LoginPage() {
     >
       <form noValidate aria-labelledby="auth-title" onSubmit={handleSubmit}>
         <fieldset disabled={submitting} className="grid min-w-0 gap-5">
-          <div className="grid gap-[26px]">
+          <div className={styles.fields}>
             <TextField
               name="email"
               label="이메일"
