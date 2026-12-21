@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
-import { addAccount, createToken, findAccount } from '@/mocks/data/accounts';
+import { MOCK_SYSTEM_DATE } from '@/hooks/useSystemDate';
+import { addAccount, createToken, findAccount, updateAccount } from '@/mocks/data/accounts';
 import { apiPath, errorResponse, withDelay } from '@/mocks/utils';
 import type { LoginRequest, LoginResponse, SignupRequest } from '@/types/auth';
 
@@ -13,6 +14,10 @@ export const authHandlers = [
     if (!account || account.password !== password) {
       return errorResponse(401, 'INVALID_CREDENTIALS', '이메일 또는 비밀번호가 올바르지 않습니다.');
     }
+
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    updateAccount(account.id, { lastLoginAt: `${MOCK_SYSTEM_DATE} ${time}` });
 
     return HttpResponse.json<LoginResponse>({
       accessToken: createToken(account),

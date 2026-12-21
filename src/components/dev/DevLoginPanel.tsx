@@ -46,6 +46,8 @@ export function DevLoginPanel() {
       <p className="mt-3 text-[11px] leading-relaxed text-amber-700">
         customer@test.com / staff@test.com
         <br />
+        lapsed@test.com (계약 실효) · new@test.com (빈 상태)
+        <br />
         비밀번호 test1234
       </p>
     </div>
