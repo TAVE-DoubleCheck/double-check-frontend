@@ -25,6 +25,11 @@ export function AuthLayout() {
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <Outlet />
       </main>
+      {DevLoginPanel && (
+        <Suspense fallback={null}>
+          <DevLoginPanel />
+        </Suspense>
+      )}
       <footer className="text-ink-sub flex justify-center gap-10 pb-8 text-[13px]">
         <a href="#" className="hover:text-ink">
           이용약관
@@ -36,11 +41,6 @@ export function AuthLayout() {
           고객센터
         </a>
       </footer>
-      {DevLoginPanel && (
-        <Suspense fallback={null}>
-          <DevLoginPanel />
-        </Suspense>
-      )}
     </div>
   );
 }

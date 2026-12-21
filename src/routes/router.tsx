@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { PagePlaceholder } from '@/components/common/PagePlaceholder';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { ROUTES } from '@/constants/routes';
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
     children: [
       // 01 상품 목록은 로그인 없이도 볼 수 있음 (TODO: 기획 확정 시 조정)
       { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
+      { path: ROUTES.PRODUCT_COMPARE, element: <PagePlaceholder title="상품 비교" figma="16" /> },
 
       {
         element: <RequireAuth />,

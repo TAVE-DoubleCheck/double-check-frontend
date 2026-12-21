@@ -1,6 +1,4 @@
 export type ProductCategory = 'all' | 'whole-life' | 'disease';
-export type ProductAvailability = 'all' | 'available';
-
 export interface InsuranceProduct {
   id: string;
   disclosureCode: string;
@@ -96,7 +94,6 @@ export const products: InsuranceProduct[] = [
   },
 ];
 
-export const defaultProductId = '4008400';
 export const productDisclosureUrl = 'https://epostlife.go.kr/ASISDM00AT.do';
 
 export const enrollmentType = (product: InsuranceProduct) =>
