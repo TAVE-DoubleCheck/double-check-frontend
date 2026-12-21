@@ -17,6 +17,8 @@ import {
   ProductDetails,
   ProductEmptyDetails,
 } from './products/ProductPanels';
+import { ProductSparkleIcon } from './products/ProductPageIcons';
+import './products/product-page.css';
 
 const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'all', label: '전체' },
@@ -222,25 +224,25 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1576px]">
+    <div className="product-page mx-auto w-full max-w-[1576px] 2xl:pt-1">
       <PageHeader
-        className="flex-wrap items-start sm:flex-nowrap 2xl:mb-8 2xl:[&_h1]:text-[32px]"
+        className="product-page-header flex-wrap items-start sm:flex-nowrap"
         title="우체국보험 상품"
         description={`${availableProducts.length}개 상품 · 2026-09-16부터 판매 · 우체국보험 공시 기준 목업 데이터`}
         action={
-          <Button variant="outline" disabled>
-            <span aria-hidden="true">✦</span> 내 조건으로 추천받기
+          <Button variant="outline" size="lg" className="w-[212px] max-w-full px-2!" disabled>
+            <ProductSparkleIcon /> 내 조건으로 추천받기
           </Button>
         }
       />
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,33%)] 2xl:gap-6">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,min(33%,520px))] 2xl:gap-x-6 2xl:gap-y-5">
         <div className="xl:col-start-1">
           <Tabs
             items={CATEGORY_TABS}
             value={category}
             onChange={(value) => changeQuery('category', value)}
-            className="mb-0! border-0! 2xl:[&_button]:pb-4"
+            className="mb-0!"
           />
         </div>
 
@@ -253,7 +255,11 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
           {visibleProducts.length > 0 ? (
             <ul className="grid gap-4 2xl:gap-5 @[42rem]/product-list:grid-cols-2">
               {visibleProducts.map((product) => (
-                <li key={product.id} className="min-w-0" data-product-content>
+                <li
+                  key={product.id}
+                  className="@container/product-card min-w-0"
+                  data-product-content
+                >
                   <ProductCard
                     product={product}
                     isSelected={selectedProduct?.id === product.id}
@@ -295,7 +301,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
             ref={detailRef}
             tabIndex={-1}
             aria-labelledby="product-detail-title"
-            className="min-w-0 scroll-mt-4 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
+            className="@container/product-aside min-w-0 scroll-mt-4 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
           >
             <Button
               variant="ghost"
@@ -324,7 +330,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
           <aside
             id="product-detail"
             aria-labelledby="product-detail-title"
-            className="min-w-0 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
+            className="@container/product-aside min-w-0 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
           >
             <ProductEmptyDetails />
           </aside>
