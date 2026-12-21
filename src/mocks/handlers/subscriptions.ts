@@ -68,10 +68,20 @@ const calculateMockQuote = (
     insuranceAge + payTermYears > 80 ||
     (plan.type === 'TO_AGE' && product.plan === '2종' && request.sex === 'M' && insuranceAge > 54)
   ) {
-    return errorResponse(
-      409,
-      'RATE_NOT_FOUND',
-      `보험나이 ${insuranceAge}세의 선택한 조건에 해당하는 요율이 없어요. 납입기간을 바꿔 보세요.`,
+    const paymentLabel =
+      plan?.type === 'FIXED_YEARS'
+        ? `${plan.years}년납`
+        : plan
+          ? `${plan.toAge}세납`
+          : '선택한 납입기간';
+    const termLabel = request.insureTermCode === '99' ? '종신' : `${request.insureTermCode}년`;
+    return HttpResponse.json(
+      {
+        code: 'RATE_NOT_FOUND',
+        message: `보험나이 ${insuranceAge}세 · ${request.sex === 'M' ? '남' : '여'} · ${paymentLabel} · ${termLabel} 조합의 보험료 표가 없습니다. 납입기간을 바꿔 보세요.`,
+        details: { insuranceAge: Number.isFinite(insuranceAge) ? insuranceAge : null },
+      },
+      { status: 409 },
     );
   }
 
