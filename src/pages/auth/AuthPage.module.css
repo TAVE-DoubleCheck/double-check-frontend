@@ -13,13 +13,36 @@
 
 .credentialError > p {
   margin-top: 8px;
-  color: var(--color-ink-sub);
+  color: var(--color-ink);
   font-size: 12px;
   line-height: 20px;
 }
 
 @media (min-width: 640px) {
   .card {
-    translate: 0 -16px;
+    translate: 0 -16.5px;
   }
+}
+.card {
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgb(23 43 77 / 6%);
+  font-family:
+    'Pretendard Variable',
+    Pretendard,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* 02/03: 레이블의 위치만 맞추고 공통 FormField의 글자 스타일은 유지한다. */
+.fields {
+  display: grid;
+  gap: 20px;
+}
+
+.fields > div > label,
+.birthGender > div > label {
+  min-height: 26px;
+  line-height: 26px;
 }
