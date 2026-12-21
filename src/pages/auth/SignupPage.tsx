@@ -10,7 +10,6 @@ import { PasswordField, TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
 import { useSystemDate } from '@/hooks/useSystemDate';
 import type { SignupRequest } from '@/types/auth';
-import { cn } from '@/utils/cn';
 import { AuthCard } from './AuthCard';
 import styles from './AuthPage.module.css';
 import { getBirthDateError, getEmailError } from './authValidation';
@@ -115,10 +114,7 @@ export function SignupPage() {
                 maxDate={systemDate}
                 onChange={(value) => update('birthDate', value)}
                 errorMessage={errors.birthDate}
-                className={cn(
-                  styles.birthDate,
-                  'max-[420px]:[&_[aria-pressed]]:size-8 max-[420px]:[&_[role=dialog]]:w-full max-[420px]:[&_[role=dialog]]:p-3',
-                )}
+                className={styles.birthDate}
               />
               <RadioGroup
                 name="gender"

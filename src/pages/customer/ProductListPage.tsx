@@ -11,7 +11,12 @@ import type { Role } from '@/types/auth';
 import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
 import { ProductLoginDialog, type ProductIntent } from './products/ProductDialogs';
 import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
-import { ProductCard, ProductCompareBar, ProductDetails } from './products/ProductPanels';
+import {
+  ProductCard,
+  ProductCompareBar,
+  ProductDetails,
+  ProductEmptyDetails,
+} from './products/ProductPanels';
 
 const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'all', label: '전체' },
@@ -284,7 +289,7 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
           )}
         </section>
 
-        {selectedProduct && (
+        {selectedProduct ? (
           <aside
             id="product-detail"
             ref={detailRef}
@@ -314,6 +319,14 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
                   setLoginAction({ productId: selectedProduct.id, intent: 'subscribe' });
               }}
             />
+          </aside>
+        ) : (
+          <aside
+            id="product-detail"
+            aria-labelledby="product-detail-title"
+            className="min-w-0 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
+          >
+            <ProductEmptyDetails />
           </aside>
         )}
       </div>
