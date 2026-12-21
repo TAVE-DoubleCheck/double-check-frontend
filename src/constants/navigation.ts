@@ -19,11 +19,10 @@ export interface NavItem {
 
 export const SIDEBAR_MENU: Record<Role, { groupLabel: string; items: NavItem[] }> = {
   CUSTOMER: {
-    // 4차: 그룹 라벨이 메뉴 이름("내 보험")과 겹쳐서 "메뉴"로 바뀜
-    groupLabel: '메뉴',
+    groupLabel: '내 보험',
     items: [
       { label: '보험 상품', to: ROUTES.PRODUCTS, icon: ShieldIcon },
-      { label: '내 보험', to: ROUTES.MY_CONTRACTS, icon: DocumentIcon },
+      { label: '내 계약', to: ROUTES.MY_CONTRACTS, icon: DocumentIcon },
       { label: '보험금 청구', to: ROUTES.CLAIM_NEW, icon: ReceiptIcon },
     ],
   },

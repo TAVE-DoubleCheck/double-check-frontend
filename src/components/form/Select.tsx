@@ -13,8 +13,6 @@ export interface SelectOption<T extends string | number> {
   value: T;
   label: string;
   disabled?: boolean;
-  /** 오른쪽에 붙는 보조 글자 (06-1 계약 선택의 "유지", "청약") */
-  meta?: ReactNode;
 }
 
 interface SelectProps<T extends string | number> {
@@ -27,8 +25,6 @@ interface SelectProps<T extends string | number> {
   errorMessage?: ReactNode;
   disabled?: boolean;
   className?: string;
-  /** 펼친 목록 맨 아래 안내 문구 (06-1 "청약 상태 계약은 … 청구할 수 없어요.") */
-  footer?: ReactNode;
 }
 
 export function Select<T extends string | number>({
@@ -41,7 +37,6 @@ export function Select<T extends string | number>({
   errorMessage,
   disabled = false,
   className,
-  footer,
 }: SelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -81,9 +76,7 @@ export function Select<T extends string | number>({
           )}
         >
           <span className={cn('truncate', selected ? 'text-ink' : 'text-ink-muted')}>
-            {selected
-              ? `${selected.label}${typeof selected.meta === 'string' ? ` · ${selected.meta}` : ''}`
-              : placeholder}
+            {selected?.label ?? placeholder}
           </span>
           <ChevronDownIcon
             className={cn('text-ink-sub shrink-0 transition-transform', isOpen && 'rotate-180')}
@@ -91,40 +84,32 @@ export function Select<T extends string | number>({
         </button>
 
         {isOpen && (
-          <div className="border-line shadow-pop absolute top-full z-20 mt-2 w-full overflow-hidden rounded-xl border bg-white">
-            <ul id={listId} role="listbox" className="max-h-72 overflow-auto p-2">
-              {options.map((option) => {
-                const isSelected = option.value === value;
-                return (
-                  <li
-                    key={option.value}
-                    role="option"
-                    aria-selected={isSelected}
-                    aria-disabled={option.disabled || undefined}
-                    onClick={() => handleOptionClick(option)}
-                    className={cn(
-                      'flex h-11 cursor-pointer items-center justify-between rounded-lg px-3 text-sm',
-                      isSelected ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface',
-                      option.disabled && 'text-ink-muted cursor-not-allowed hover:bg-transparent',
-                    )}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    <span className="ml-3 flex shrink-0 items-center gap-2 text-xs">
-                      {option.meta && (
-                        <span className={isSelected ? 'text-ink' : 'text-ink-sub'}>
-                          {option.meta}
-                        </span>
-                      )}
-                      {isSelected && <CheckIcon size={16} />}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            {footer && (
-              <p className="border-line text-ink-sub mx-2 border-t px-2 py-3 text-xs">{footer}</p>
-            )}
-          </div>
+          <ul
+            id={listId}
+            role="listbox"
+            className="border-line shadow-pop absolute top-full z-20 mt-2 max-h-72 w-full overflow-auto rounded-xl border bg-white p-2"
+          >
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <li
+                  key={option.value}
+                  role="option"
+                  aria-selected={isSelected}
+                  aria-disabled={option.disabled || undefined}
+                  onClick={() => handleOptionClick(option)}
+                  className={cn(
+                    'flex h-11 cursor-pointer items-center justify-between rounded-lg px-3 text-sm',
+                    isSelected ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface',
+                    option.disabled && 'text-ink-muted cursor-not-allowed hover:bg-transparent',
+                  )}
+                >
+                  {option.label}
+                  {isSelected && <CheckIcon size={16} />}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </FormField>

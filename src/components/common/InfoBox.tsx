@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AlertCircleIcon, CheckCircleIcon, InfoIcon } from '@/components/icons';
+import { CheckCircleIcon, InfoIcon } from '@/components/icons';
 import { cn } from '@/utils/cn';
 
 /**
@@ -7,16 +7,14 @@ import { cn } from '@/utils/cn';
  * - info: 연한 파랑 (페이지 상단 안내, 처리 결과 알림)
  * - neutral: 연회색 (폼 아래 참고 문구)
  * - plain: 배경 없이 ⓘ + 작은 글씨 (표 아래 설명)
- * - alert: 연회색 + 느낌표 (13 계약 실효처럼 지금 할 수 없는 상태 알림)
  */
-type Tone = 'info' | 'neutral' | 'plain' | 'success' | 'alert';
+type Tone = 'info' | 'neutral' | 'plain' | 'success';
 
 const TONE_CLASS: Record<Tone, string> = {
   info: 'bg-primary-light text-ink rounded-xl px-4 py-3.5',
   neutral: 'bg-surface text-ink-sub rounded-xl px-4 py-3.5',
   success: 'bg-primary-light text-ink rounded-xl px-4 py-3.5',
   plain: 'text-ink-sub',
-  alert: 'bg-surface text-ink-sub rounded-xl px-4 py-3.5',
 };
 
 export function InfoBox({
@@ -30,7 +28,7 @@ export function InfoBox({
   children?: ReactNode;
   className?: string;
 }) {
-  const Icon = tone === 'success' ? CheckCircleIcon : tone === 'alert' ? AlertCircleIcon : InfoIcon;
+  const Icon = tone === 'success' ? CheckCircleIcon : InfoIcon;
   return (
     <div className={cn('flex gap-2.5 text-[13px] leading-relaxed', TONE_CLASS[tone], className)}>
       <Icon
@@ -38,7 +36,6 @@ export function InfoBox({
         className={cn(
           'mt-0.5 shrink-0',
           tone === 'info' || tone === 'success' ? 'text-primary' : '',
-          tone === 'alert' && 'text-ink',
         )}
       />
       <div>

@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { authApi } from '@/api/auth';
 import { tokenStorage } from '@/auth/tokenStorage';
@@ -14,29 +13,22 @@ interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(() =>
     tokenStorage.getToken() ? tokenStorage.getUser() : null,
   );
 
-  const login = useCallback(
-    async (body: LoginRequest) => {
-      const res = await authApi.login(body);
-      const nextUser: AuthUser = { name: res.name, role: res.role };
-      tokenStorage.save(res.accessToken, nextUser);
-      // 이전 계정의 계약·청구 캐시가 섞이지 않게 비움
-      queryClient.clear();
-      setUser(nextUser);
-      return nextUser;
-    },
-    [queryClient],
-  );
+  const login = useCallback(async (body: LoginRequest) => {
+    const res = await authApi.login(body);
+    const nextUser: AuthUser = { name: res.name, role: res.role };
+    tokenStorage.save(res.accessToken, nextUser);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
 
   const logout = useCallback(() => {
     tokenStorage.clear();
-    queryClient.clear();
     setUser(null);
-  }, [queryClient]);
+  }, []);
 
   const value = useMemo(
     () => ({ user, isLoggedIn: user !== null, login, logout }),
