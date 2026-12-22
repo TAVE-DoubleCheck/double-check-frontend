@@ -254,6 +254,7 @@ export function ProductCompareBar({
 interface ProductDetailsProps extends FavoriteButtonProps {
   role?: Role;
   onSubscribe: () => void;
+  onAiSummary: () => void;
 }
 
 /** 01-0: 아직 상품을 선택하지 않은 경우의 상세 패널. */
@@ -285,6 +286,7 @@ export function ProductDetails({
   onFavorite,
   role,
   onSubscribe,
+  onAiSummary,
 }: ProductDetailsProps) {
   const canContinue = product.canSubscribe && role !== 'STAFF';
 
@@ -357,7 +359,7 @@ export function ProductDetails({
             variant="outline"
             size="md"
             className="@[28rem]/product-detail:rounded-xl @[28rem]/product-detail:text-base"
-            disabled
+            onClick={onAiSummary}
             fullWidth
           >
             <ProductSparkleIcon /> AI 약관 요약 보기

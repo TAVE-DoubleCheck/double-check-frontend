@@ -6,9 +6,19 @@ import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/StateViews';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
-import { productComparePath, ROUTES, subscribePath } from '@/constants/routes';
+import {
+  productAiSummaryPath,
+  productComparePath,
+  ROUTES,
+  subscribePath,
+} from '@/constants/routes';
 import type { Role } from '@/types/auth';
-import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
+import {
+  matchesCategory,
+  PENDING_PRODUCT_KEY,
+  products,
+  type ProductCategory,
+} from './products/productCatalog';
 import { ProductLoginDialog, type ProductIntent } from './products/ProductDialogs';
 import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
 import {
@@ -26,7 +36,6 @@ const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'disease', label: '질병' },
 ];
 const COMPARE_LIMIT = 3;
-const PENDING_PRODUCT_KEY = 'dc_pending_product';
 const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 function revealProductDetails(element: HTMLElement | null) {
@@ -319,6 +328,11 @@ function ProductCatalog({ role, storageKey }: { role?: Role; storageKey?: string
               role={role}
               isFavorite={favoriteIds.has(selectedProduct.id)}
               onFavorite={() => handleFavorite(selectedProduct.id)}
+              onAiSummary={() =>
+                navigate(productAiSummaryPath(selectedProduct.id), {
+                  state: { productListSearch: searchParams.toString() },
+                })
+              }
               onSubscribe={() => {
                 if (role === 'CUSTOMER') navigate(subscribePath(selectedProduct.id));
                 else if (!role)
