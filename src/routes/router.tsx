@@ -1,5 +1,4 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { PagePlaceholder } from '@/components/common/PagePlaceholder';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { ROUTES } from '@/constants/routes';
@@ -13,6 +12,7 @@ import { SystemPage } from '@/pages/backoffice/SystemPage';
 import { ClaimNewPage } from '@/pages/customer/ClaimNewPage';
 import { MyContractsPage } from '@/pages/customer/MyContractsPage';
 import { ProductAiSummaryPage } from '@/pages/customer/ProductAiSummaryPage';
+import { ProductComparePage } from '@/pages/customer/ProductComparePage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
 import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
       // 01 상품 목록은 로그인 없이도 볼 수 있음 (TODO: 기획 확정 시 조정)
       { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
       { path: ROUTES.PRODUCT_AI_SUMMARY, element: <ProductAiSummaryPage /> },
-      { path: ROUTES.PRODUCT_COMPARE, element: <PagePlaceholder title="상품 비교" figma="16" /> },
+      { path: ROUTES.PRODUCT_COMPARE, element: <ProductComparePage /> },
 
       {
         element: <RequireAuth />,

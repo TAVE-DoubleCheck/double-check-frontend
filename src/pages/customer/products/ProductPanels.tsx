@@ -17,6 +17,7 @@ import {
   subscriptionLabel,
   type InsuranceProduct,
 } from './productCatalog';
+import { COMPARE_MINIMUM } from './productComparison';
 
 interface FavoriteButtonProps {
   product: InsuranceProduct;
@@ -240,7 +241,7 @@ export function ProductCompareBar({
           <Button
             size="sm"
             className="@[64rem]/compare-bar:h-12 @[64rem]/compare-bar:min-w-[120px] @[64rem]/compare-bar:rounded-xl @[64rem]/compare-bar:text-base"
-            disabled={products.length < 2}
+            disabled={products.length < COMPARE_MINIMUM}
             onClick={onCompare}
           >
             비교하기

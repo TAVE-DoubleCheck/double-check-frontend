@@ -27,6 +27,7 @@ import {
   ProductDetails,
   ProductEmptyDetails,
 } from './products/ProductPanels';
+import { COMPARE_LIMIT } from './products/productComparison';
 import { ProductSparkleIcon } from './products/ProductPageIcons';
 import './products/product-page.css';
 
@@ -35,7 +36,6 @@ const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'whole-life', label: '종신' },
   { value: 'disease', label: '질병' },
 ];
-const COMPARE_LIMIT = 3;
 const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 function revealProductDetails(element: HTMLElement | null) {
