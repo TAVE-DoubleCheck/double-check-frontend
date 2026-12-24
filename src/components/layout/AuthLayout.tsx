@@ -18,9 +18,9 @@ export function AuthLayout() {
   const systemDate = useSystemDate();
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <header className="flex h-[88px] items-center justify-between px-7">
+      <header className="flex h-[88px] items-start justify-between gap-3 px-4 pt-[30px] sm:pr-[37px] sm:pl-7">
         <Logo to="/login" />
-        <span className="text-ink-sub text-xs">시스템 날짜 {systemDate}</span>
+        <span className="text-ink-sub text-xs leading-5">시스템 날짜 {systemDate}</span>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <Outlet />
@@ -30,7 +30,7 @@ export function AuthLayout() {
           <DevLoginPanel />
         </Suspense>
       )}
-      <footer className="text-ink-sub flex justify-center gap-10 pb-8 text-[13px]">
+      <footer className="text-ink-sub flex flex-wrap justify-center gap-x-10 gap-y-2 px-4 pb-[25px] text-sm leading-[22px] font-medium">
         <a href="#" className="hover:text-ink">
           이용약관
         </a>

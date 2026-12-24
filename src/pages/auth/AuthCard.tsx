@@ -23,17 +23,16 @@ export function AuthCard({ activePath, title, description, children }: AuthCardP
   const { state } = useLocation();
 
   return (
-    <Card
-      padding="none"
-      className={cn(styles.card, 'w-full max-w-[480px] rounded-3xl p-6 sm:p-10')}
-    >
-      <div className="mb-[26px] text-center">
-        <h1 id="auth-title" className="text-ink text-[32px] leading-10 font-bold">
+    <Card padding="none" className={cn(styles.card, 'w-full max-w-[480px] p-6 sm:p-[39px]')}>
+      <div className="mb-5 text-center">
+        <h1 id="auth-title" className="text-ink text-[32px] leading-[48px] font-bold">
           {title}
         </h1>
-        {description && <p className="text-ink-sub mt-3 text-sm">{description}</p>}
+        {description && (
+          <p className="text-ink-sub mt-1.5 text-base leading-[26px]">{description}</p>
+        )}
       </div>
-      <div className="mb-[26px]">
+      <div className="mb-5">
         <SegmentedControl
           options={AUTH_TABS}
           value={activePath}
