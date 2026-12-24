@@ -164,7 +164,7 @@ export function ProductComparePage() {
             role="group"
             aria-label="비교 조건"
           >
-            <div className="grid w-full max-w-[932px] grid-cols-2 gap-3 lg:grid-cols-4 2xl:flex-1">
+            <div className="grid max-w-[932px] min-w-0 grow basis-[36rem] grid-cols-2 gap-3 sm:grid-cols-4">
               <ConditionSelect
                 label="나이"
                 value={conditions.age}
@@ -202,15 +202,9 @@ export function ProductComparePage() {
           </div>
           <div className="compare-table-wrap" role="region" aria-label="상품 비교 표" tabIndex={0}>
             <table className="compare-table">
-              <colgroup>
-                <col className="compare-label-column" />
-                {selectedProducts.map(({ id }) => (
-                  <col key={id} />
-                ))}
-              </colgroup>
               <thead>
                 <tr>
-                  <th scope="col" className="bg-surface text-ink-sub">
+                  <th scope="col" className="compare-label-column bg-surface text-ink-sub">
                     비교 항목
                   </th>
                   {selectedProducts.map((product) => (
@@ -265,16 +259,16 @@ export function ProductComparePage() {
                     const isFavorite = favoriteIds.has(id);
                     return (
                       <td key={id}>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex gap-2">
                           <Button
                             variant="outline"
-                            className="w-24"
+                            className="min-w-0 grow-0 basis-24 border px-0 font-bold"
                             onClick={() => goToProduct(id)}
                           >
                             자세히
                           </Button>
                           <Button
-                            className="w-[108px]"
+                            className="min-w-0 grow-0 basis-[108px] px-0 font-bold"
                             disabled={!canSubscribe || user?.role === 'STAFF'}
                             onClick={() => {
                               if (user?.role === 'CUSTOMER') navigate(subscribePath(id));
@@ -286,7 +280,7 @@ export function ProductComparePage() {
                           </Button>
                           <Button
                             variant="outline"
-                            className="size-10 px-0!"
+                            className="size-10 shrink-0 border px-0!"
                             aria-label={`${name} 찜`}
                             aria-pressed={isFavorite}
                             disabled={user?.role === 'STAFF'}

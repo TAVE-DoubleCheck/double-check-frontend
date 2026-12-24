@@ -74,7 +74,9 @@
 }
 
 .compare-label-column {
-  width: clamp(9rem, 16.25%, 16rem);
+  /* Size the first header cell for the fixed table layout, including in Safari. */
+  width: 16.25%;
+  line-height: 26px;
 }
 
 .compare-table :is(th, td) {
