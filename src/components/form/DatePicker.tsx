@@ -38,6 +38,9 @@ interface DatePickerProps {
   minDate?: string;
   disabled?: boolean;
   className?: string;
+  calendarIcon?: ReactNode;
+  triggerClassName?: string;
+  valueSuffix?: string;
 }
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -75,6 +78,9 @@ export function DatePicker({
   minDate,
   disabled = false,
   className,
+  calendarIcon,
+  triggerClassName,
+  valueSuffix,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(value);
@@ -152,10 +158,14 @@ export function DatePicker({
           className={cn(
             fieldBoxClass({ isInvalid: !!errorMessage, isFocused: isOpen, isReadOnly: disabled }),
             'justify-between text-left',
+            triggerClassName,
           )}
         >
-          <span className={value ? 'text-ink' : 'text-ink-muted'}>{value ?? placeholder}</span>
-          <CalendarIcon className="text-ink-sub" />
+          <span className={value ? 'text-ink' : 'text-ink-muted'}>
+            {value ?? placeholder}
+            {value && valueSuffix && <span className="text-sm"> · {valueSuffix}</span>}
+          </span>
+          {calendarIcon ?? <CalendarIcon className="text-ink-sub" />}
         </button>
 
         {isOpen && (

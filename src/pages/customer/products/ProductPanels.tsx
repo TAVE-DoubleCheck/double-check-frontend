@@ -12,6 +12,7 @@ import {
   ProductSparkleIcon,
 } from './ProductPageIcons';
 import {
+  DIABETES_PRODUCT_CODE,
   enrollmentType,
   productDisclosureUrl,
   subscriptionLabel,
@@ -26,12 +27,13 @@ interface FavoriteButtonProps {
   favoriteDisabled?: boolean;
 }
 
-function FavoriteButton({
+export function FavoriteButton({
   product,
   isFavorite,
   onFavorite,
   favoriteDisabled,
-}: FavoriteButtonProps) {
+  className,
+}: FavoriteButtonProps & { className?: string }) {
   return (
     <Button
       variant="ghost"
@@ -40,7 +42,11 @@ function FavoriteButton({
       aria-pressed={isFavorite}
       disabled={favoriteDisabled}
       onClick={onFavorite}
-      className={cn('relative z-10 size-8 shrink-0 px-0!', isFavorite && 'text-primary!')}
+      className={cn(
+        'relative z-10 size-8 shrink-0 px-0!',
+        isFavorite && 'text-primary!',
+        className,
+      )}
     >
       {/* 상품 화면 Figma 찜 아이콘 (20×20). 공통 HeartIcon은 변경하지 않음. */}
       <svg
@@ -70,9 +76,11 @@ function ProductStatus({ product }: { product: InsuranceProduct }) {
 function ProductTags({ product }: { product: InsuranceProduct }) {
   return (
     <div className="product-card-tags flex flex-wrap items-center gap-2">
-      {[product.plan, enrollmentType(product), product.refund, product.term].map((tag) => (
-        <Tag key={tag}>{tag}</Tag>
-      ))}
+      {[product.plan, enrollmentType(product), product.refund, product.term]
+        .filter(Boolean)
+        .map((tag) => (
+          <Tag key={tag}>{tag}</Tag>
+        ))}
     </div>
   );
 }
@@ -151,6 +159,8 @@ interface ProductCompareBarProps {
   products: InsuranceProduct[];
   limit: number;
   limitShown: boolean;
+  emptySlotLabel?: string;
+  className?: string;
   onRemove: (productId: string) => void;
   onClear: () => void;
   onCompare: () => void;
@@ -160,12 +170,19 @@ export function ProductCompareBar({
   products,
   limit,
   limitShown,
+  emptySlotLabel = '상품을 체크해 추가',
+  className,
   onRemove,
   onClear,
   onCompare,
 }: ProductCompareBarProps) {
   return (
-    <div className="@container/compare-bar sticky bottom-4 z-20 mt-auto pt-5 xl:bottom-6 xl:-mb-12">
+    <div
+      className={cn(
+        '@container/compare-bar sticky bottom-4 z-20 mt-auto pt-5 xl:bottom-6 xl:-mb-12',
+        className,
+      )}
+    >
       {limitShown && (
         <p
           className="bg-ink shadow-pop pointer-events-none absolute bottom-[calc(100%+4px)] left-1/2 flex min-h-13 w-[300px] max-w-full -translate-x-1/2 items-center justify-center rounded-full px-4 py-2 text-center text-sm text-white"
@@ -225,7 +242,7 @@ export function ProductCompareBar({
               className="border-line text-ink-sub flex min-h-14 items-center justify-center gap-1.5 rounded-xl border border-dashed px-1.5 text-center text-xs break-keep @[64rem]/compare-bar:text-sm"
             >
               <ProductCompareSlotIcon />
-              <span>상품을 체크해 추가</span>
+              <span>{emptySlotLabel}</span>
             </li>
           ))}
         </ul>
@@ -259,7 +276,7 @@ interface ProductDetailsProps extends FavoriteButtonProps {
 }
 
 /** 01-0: 아직 상품을 선택하지 않은 경우의 상세 패널. */
-export function ProductEmptyDetails() {
+export function ProductEmptyDetails({ onRecommend }: { onRecommend: () => void }) {
   return (
     <div className="product-empty-detail border-line flex flex-col items-center justify-center gap-3 rounded-3xl border-[1.5px] border-dashed bg-white px-6 py-10 text-center">
       <div className="bg-primary-light text-primary flex size-20 items-center justify-center rounded-full">
@@ -274,7 +291,12 @@ export function ProductEmptyDetails() {
         </p>
         <p>보장 내용과 가입 조건을 여기서 바로 볼 수 있어요.</p>
       </div>
-      <Button variant="outline" size="lg" disabled className="w-[212px] max-w-full px-2!">
+      <Button
+        variant="outline"
+        size="lg"
+        onClick={onRecommend}
+        className="w-[212px] max-w-full px-2!"
+      >
         <ProductSparkleIcon /> 내 조건으로 추천받기
       </Button>
     </div>
@@ -290,6 +312,7 @@ export function ProductDetails({
   onAiSummary,
 }: ProductDetailsProps) {
   const canContinue = product.canSubscribe && role !== 'STAFF';
+  const isDiabetes = product.id === DIABETES_PRODUCT_CODE;
 
   return (
     <Card
@@ -321,18 +344,24 @@ export function ProductDetails({
 
       <section className="space-y-1">
         <h3 className="product-detail-heading text-ink font-bold">보장 내용</h3>
-        <dl className="text-sm/5.5">
-          <div className="product-coverage-row border-line border-b">
-            <dt className="text-ink text-sm/5.5 font-semibold">사망보험금</dt>
-            <dd className="text-ink-sub mt-1">보험기간 중 사망하였을 때</dd>
-          </div>
-          <div className="product-coverage-row border-line border-b">
-            <dt className="text-ink text-sm/5.5 font-semibold">보험료 납입면제</dt>
-            <dd className="text-ink-sub mt-1 break-keep">
-              보험료 납입기간 중 합산 장해지급률이 50% 이상이면 다음 회차부터 보험료 납입면제
-            </dd>
-          </div>
-        </dl>
+        {isDiabetes ? (
+          <p className="text-ink-sub py-3 text-sm/5.5">
+            당뇨 관련 보장의 세부 조건과 지급 기준은 약관에서 확인해 주세요.
+          </p>
+        ) : (
+          <dl className="text-sm/5.5">
+            <div className="product-coverage-row border-line border-b">
+              <dt className="text-ink text-sm/5.5 font-semibold">사망보험금</dt>
+              <dd className="text-ink-sub mt-1">보험기간 중 사망하였을 때</dd>
+            </div>
+            <div className="product-coverage-row border-line border-b">
+              <dt className="text-ink text-sm/5.5 font-semibold">보험료 납입면제</dt>
+              <dd className="text-ink-sub mt-1 break-keep">
+                보험료 납입기간 중 합산 장해지급률이 50% 이상이면 다음 회차부터 보험료 납입면제
+              </dd>
+            </div>
+          </dl>
+        )}
       </section>
 
       <section className="space-y-3">
@@ -361,6 +390,7 @@ export function ProductDetails({
             size="md"
             className="@[28rem]/product-detail:rounded-xl @[28rem]/product-detail:text-base"
             onClick={onAiSummary}
+            disabled={isDiabetes}
             fullWidth
           >
             <ProductSparkleIcon /> AI 약관 요약 보기

@@ -1,0 +1,30 @@
+.recommendation-page {
+  container: recommendation / inline-size;
+  letter-spacing: -0.03em;
+}
+
+.recommendation-page h1 {
+  font-size: 32px;
+  line-height: 1.5;
+}
+
+.recommendation-row {
+  display: grid;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: 88px;
+  padding-block: 16px;
+  border-top: 1px solid var(--color-line);
+}
+
+.recommendation-row-optional {
+  min-height: 56px;
+  padding-block: 6px;
+  border-top: 0;
+}
+
+@media (min-width: 640px) {
+  .recommendation-row {
+    grid-template-columns: minmax(7rem, 24%) minmax(0, 1fr);
+  }
+}
