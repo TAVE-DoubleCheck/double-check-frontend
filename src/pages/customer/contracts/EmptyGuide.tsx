@@ -6,7 +6,6 @@ import { ROUTES } from '@/constants/routes';
 
 /**
  * 05-2 / 05-3 빈 상태: 동그란 아이콘 + 제목 + 설명 + [보험 상품 보기] [내 조건으로 추천받기]
- * TODO(17 맞춤 추천): 추천 화면이 생기면 두 번째 버튼 연결
  */
 export function EmptyGuide({
   icon: Icon,
@@ -29,7 +28,7 @@ export function EmptyGuide({
         <Button variant="outline" className="w-36" onClick={() => navigate(ROUTES.PRODUCTS)}>
           보험 상품 보기
         </Button>
-        <Button className="w-36" disabled title="맞춤 추천 화면 준비 중">
+        <Button className="w-36" onClick={() => navigate(ROUTES.PRODUCT_RECOMMENDATION)}>
           내 조건으로 추천받기
         </Button>
       </div>

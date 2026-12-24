@@ -6,9 +6,14 @@ import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/StateViews';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
-import { productAiSummaryPath, productComparePath, subscribePath } from '@/constants/routes';
+import { productAiSummaryPath, productComparePath, ROUTES, subscribePath } from '@/constants/routes';
 import type { Role } from '@/types/auth';
-import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
+import {
+  matchesCategory,
+  products,
+  subscribableProducts,
+  type ProductCategory,
+} from './products/productCatalog';
 import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
 import {
   ProductCard,
@@ -25,7 +30,6 @@ const CATEGORY_TABS: TabItem<ProductCategory>[] = [
   { value: 'whole-life', label: '종신' },
   { value: 'disease', label: '질병' },
 ];
-const availableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 function revealProductDetails(element: HTMLElement | null) {
   element?.focus({ preventScroll: true });
@@ -63,10 +67,13 @@ function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string 
   const categoryParam = searchParams.get('category');
   const category =
     categoryParam === 'whole-life' || categoryParam === 'disease' ? categoryParam : 'all';
-  const visibleProducts = availableProducts.filter((product) => matchesCategory(product, category));
   // 01-6: 추천 결과의 상세 링크는 productId와 recommendedProductId 목록을 전달한다.
   const recommendedIds = new Set(searchParams.getAll('recommendedProductId'));
+  const visibleProducts = subscribableProducts.filter((product) =>
+    matchesCategory(product, category),
+  );
   const selectedId = searchParams.get('productId');
+  const isRecommendedSelection = selectedId !== null && recommendedIds.has(selectedId);
   const selectedProduct = products.find(
     (product) => product.id === selectedId && matchesCategory(product, category),
   );
@@ -83,10 +90,14 @@ function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string 
   }, [searchParams, selectedId, setSearchParams]);
 
   useEffect(() => {
-    if (!focusDetailsOnSelect.current || !selectedProduct) return;
-    focusDetailsOnSelect.current = false;
-    revealProductDetails(detailRef.current);
-  }, [selectedProduct]);
+    if (!selectedProduct) return;
+    const isNarrowRecommendation =
+      isRecommendedSelection && !window.matchMedia('(min-width: 1280px)').matches;
+    if (focusDetailsOnSelect.current || isNarrowRecommendation) {
+      focusDetailsOnSelect.current = false;
+      revealProductDetails(detailRef.current);
+    }
+  }, [isRecommendedSelection, selectedProduct]);
 
   useEffect(() => {
     if (!selectedId) return;
@@ -165,15 +176,20 @@ function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string 
       <PageHeader
         className="product-page-header flex-wrap items-start sm:flex-nowrap"
         title="우체국보험 상품"
-        description={`${availableProducts.length}개 상품 · 2026-09-16부터 판매 · 우체국보험 공시 기준 목업 데이터`}
+        description={`${subscribableProducts.length}개 상품 · 2026-09-16부터 판매 · 우체국보험 공시 기준 목업 데이터`}
         action={
-          <Button variant="outline" size="lg" className="w-[212px] max-w-full px-2!" disabled>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-[212px] max-w-full px-2!"
+            onClick={() => navigate(ROUTES.PRODUCT_RECOMMENDATION)}
+          >
             <ProductSparkleIcon /> 내 조건으로 추천받기
           </Button>
         }
       />
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,min(33%,520px))] 2xl:gap-x-6 2xl:gap-y-5">
+      <div className="product-catalog-grid grid items-start gap-5">
         <div className="xl:col-start-1">
           <Tabs
             items={CATEGORY_TABS}
@@ -272,7 +288,7 @@ function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string 
             aria-labelledby="product-detail-title"
             className="@container/product-aside min-w-0 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-2"
           >
-            <ProductEmptyDetails />
+            <ProductEmptyDetails onRecommend={() => navigate(ROUTES.PRODUCT_RECOMMENDATION)} />
           </aside>
         )}
       </div>
