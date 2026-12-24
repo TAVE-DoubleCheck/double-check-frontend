@@ -4,11 +4,10 @@ import { HeartIcon } from '@/components/icons';
 import { productComparePath, ROUTES } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 import { products } from '../products/productCatalog';
+import { COMPARE_LIMIT } from '../products/productComparison';
 import { ProductCard, ProductCompareBar } from '../products/ProductPanels';
 import { EmptyGuide } from './EmptyGuide';
 import '../products/product-page.css';
-
-const COMPARE_LIMIT = 3;
 
 /**
  * 05 내 보험 · 찜한 상품 탭
@@ -90,7 +89,9 @@ export function FavoritesTab({
           </li>
         ))}
       </ul>
-      <p className="text-ink-sub col-span-full mt-4 text-xs">찜한 상품도 비교 체크로 바로 비교할 수 있어요</p>
+      <p className="text-ink-sub col-span-full mt-4 text-xs">
+        찜한 상품도 비교 체크로 바로 비교할 수 있어요
+      </p>
 
       {comparedProducts.length > 0 && (
         <ProductCompareBar
