@@ -95,6 +95,7 @@ export const products: InsuranceProduct[] = [
 ];
 
 export const productDisclosureUrl = 'https://epostlife.go.kr/ASISDM00AT.do';
+export const PENDING_PRODUCT_KEY = 'dc_pending_product';
 
 export const enrollmentType = (product: InsuranceProduct) =>
   product.plan === '1종' ? '일반' : '간편';

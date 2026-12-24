@@ -9,6 +9,7 @@ export const ROUTES = {
 
   // 가입자 (고객)
   PRODUCTS: '/products', // 01 보험 상품 · 01-1 프로필 메뉴
+  PRODUCT_AI_SUMMARY: '/products/:productId/ai-summary', // 15 AI 약관 요약
   PRODUCT_COMPARE: '/products/compare', // 16 상품 비교
   SUBSCRIBE: '/products/:productId/subscribe', // 04 가입하기 · 04-1~4 · 12 가입 불가 조합 · 12-1
   MY_CONTRACTS: '/my/contracts', // 05 내 보험(찜한 상품 탭) · 05-1 내 계약 탭 · 05-2/05-3 빈 상태 · 13 계약 실효
@@ -25,6 +26,9 @@ export const ROUTES = {
 
 export const subscribePath = (productId: string | number) =>
   ROUTES.SUBSCRIBE.replace(':productId', String(productId));
+
+export const productAiSummaryPath = (productId: string | number) =>
+  ROUTES.PRODUCT_AI_SUMMARY.replace(':productId', encodeURIComponent(String(productId)));
 
 export function productComparePath(productIds: readonly string[]) {
   const searchParams = new URLSearchParams(productIds.map((id) => ['productId', id]));
