@@ -1,4 +1,5 @@
 import type { AuthUser } from '@/types/auth';
+import { clearRecommendationSnapshot } from '@/utils/recommendationSession';
 
 const TOKEN_KEY = 'dc_access_token';
 const USER_KEY = 'dc_user';
@@ -18,11 +19,13 @@ export const tokenStorage = {
   },
 
   save(token: string, user: AuthUser) {
+    clearRecommendationSnapshot();
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
   },
 
   clear() {
+    clearRecommendationSnapshot();
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   },

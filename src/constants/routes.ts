@@ -11,6 +11,7 @@ export const ROUTES = {
   PRODUCTS: '/products', // 01 보험 상품 · 01-1 프로필 메뉴
   PRODUCT_AI_SUMMARY: '/products/:productId/ai-summary', // 15 AI 약관 요약
   PRODUCT_COMPARE: '/products/compare', // 16 상품 비교
+  PRODUCT_RECOMMENDATION: '/products/recommendation', // 17 · 17-1 · 17-2 맞춤 추천
   SUBSCRIBE: '/products/:productId/subscribe', // 04 가입하기 · 04-1~4 · 12 가입 불가 조합 · 12-1
   MY_CONTRACTS: '/my/contracts', // 05 내 보험(찜한 상품 탭) · 05-1 내 계약 탭 · 05-2/05-3 빈 상태 · 13 계약 실효
   CLAIM_NEW: '/my/claims/new', // 06 보험금 청구 · 06-1 · 06-2
@@ -33,6 +34,12 @@ export const productAiSummaryPath = (productId: string | number) =>
 export function productComparePath(productIds: readonly string[]) {
   const searchParams = new URLSearchParams(productIds.map((id) => ['productId', id]));
   return `${ROUTES.PRODUCT_COMPARE}?${searchParams}`;
+}
+
+export function recommendedProductPath(productId: string, recommendedIds: readonly string[]) {
+  const searchParams = new URLSearchParams({ productId });
+  recommendedIds.forEach((id) => searchParams.append('recommendedProductId', id));
+  return `${ROUTES.PRODUCTS}?${searchParams}`;
 }
 
 /** 05 내 보험의 탭 (?tab=favorites | contracts) */

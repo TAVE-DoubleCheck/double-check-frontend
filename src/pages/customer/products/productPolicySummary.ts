@@ -32,6 +32,8 @@ const evidence = [
 
 // product_version.terms_url의 공시 URL. API 연동 시 상품 버전의 URL을 사용한다.
 export function getProductPolicySummary(product: InsuranceProduct) {
+  if (!product.refund) return undefined;
+
   const isStandard = product.refund === '표준형';
   const isWholeLife = product.term === '종신';
   const unitPremium = exampleUnitPremium[product.id];

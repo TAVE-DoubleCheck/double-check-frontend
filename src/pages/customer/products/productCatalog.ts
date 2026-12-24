@@ -1,11 +1,12 @@
 export type ProductCategory = 'all' | 'whole-life' | 'disease';
+export const DIABETES_PRODUCT_CODE = '4007200';
 export interface InsuranceProduct {
   id: string;
   disclosureCode: string;
   name: string;
-  plan: '1종' | '2종';
-  refund: '50%형' | '표준형';
-  term: '종신' | '90·100세';
+  plan?: '1종' | '2종';
+  refund?: '50%형' | '표준형';
+  term: '종신' | '90·100세' | '80세';
   canSubscribe: boolean;
   supportsSimulation: boolean;
 }
@@ -92,17 +93,31 @@ export const products: InsuranceProduct[] = [
     canSubscribe: false,
     supportsSimulation: false,
   },
+  {
+    id: DIABETES_PRODUCT_CODE,
+    disclosureCode: 'P400072',
+    name: '우체국 당뇨안심보험',
+    term: '80세',
+    canSubscribe: false,
+    supportsSimulation: false,
+  },
 ];
+
+export const subscribableProducts = products.filter(({ canSubscribe }) => canSubscribe);
 
 export const productDisclosureUrl = 'https://epostlife.go.kr/ASISDM00AT.do';
 export const PENDING_PRODUCT_KEY = 'dc_pending_product';
 
 export const enrollmentType = (product: InsuranceProduct) =>
-  product.plan === '1종' ? '일반' : '간편';
+  product.plan && (product.plan === '1종' ? '일반' : '간편');
 
 export const subscriptionLabel = (product: InsuranceProduct) =>
   product.canSubscribe ? '가입 가능' : '현재 가입불가';
 
 export function matchesCategory(product: InsuranceProduct, category: ProductCategory) {
-  return category === 'all' || (category === 'whole-life' && product.term === '종신');
+  return (
+    category === 'all' ||
+    (category === 'whole-life' && product.term === '종신') ||
+    (category === 'disease' && product.id === DIABETES_PRODUCT_CODE)
+  );
 }
