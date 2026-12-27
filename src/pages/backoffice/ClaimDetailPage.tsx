@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getErrorBody, getErrorMessage } from '@/api/client';
+import { getErrorBody, getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ErrorState, LoadingState } from '@/components/common/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateViews';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { ROUTES } from '@/constants/routes';
 import { useAdminClaim, useStartReview } from '@/hooks/useAdminQueries';
@@ -56,6 +56,8 @@ export function ClaimDetailPage() {
                 청구 목록으로
               </Link>
             </div>
+          ) : isApiNotReady(claimQuery.error) ? (
+            <EmptyState message="서버에 청구 상세 조회 기능이 아직 없어요." />
           ) : (
             <ErrorState
               message={getErrorMessage(claimQuery.error, '청구를 불러오지 못했어요.')}

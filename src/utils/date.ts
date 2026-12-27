@@ -14,3 +14,6 @@ export const addMonths = (iso: string, months: number) => {
 
 export const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+
+/** 서버 시각(UTC) → 내 시간대의 "YYYY-MM-DD" */
+export const toLocalDate = (instant: string) => new Date(instant).toLocaleDateString('sv-SE');

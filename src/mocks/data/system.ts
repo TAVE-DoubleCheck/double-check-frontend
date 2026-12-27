@@ -1,7 +1,12 @@
 import { MOCK_SYSTEM_DATE, setMockSystemDate } from '@/hooks/useSystemDate';
 import { getAccounts } from '@/mocks/data/accounts';
 import { loadAdmin } from '@/mocks/data/admin';
-import { loadInsurance, saveInsurance } from '@/mocks/data/insurance';
+import {
+  loadInsurance,
+  saveInsurance,
+  type MockContract,
+  type MockInstallment,
+} from '@/mocks/data/insurance';
 import type {
   DailyWorkCounts,
   DailyWorkItem,
@@ -12,7 +17,6 @@ import type {
   ReconciliationMismatch,
   ReconciliationSummary,
 } from '@/types/adminSystem';
-import type { Contract, Installment } from '@/types/contract';
 import { addDays, addMonths } from '@/utils/date';
 
 /**
@@ -209,18 +213,18 @@ export const saveSystem = (store: SystemStore) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
 };
 
-const isUnpaid = ({ status }: Installment) => status === 'PENDING' || status === 'OVERDUE';
+const isUnpaid = ({ status }: MockInstallment) => status === 'PENDING' || status === 'OVERDUE';
 
 /** 유예 마감일 = 납입기일이 속한 달의 다다음 달 말일 */
 const graceEndOf = (dueDate: string) => addDays(addMonths(`${dueDate.slice(0, 7)}-01`, 3), -1);
 
 /** 계약 하나에 하루 처리를 적용 (contract를 직접 바꿈) */
-const processContract = (contract: Contract, customerId: number, date: string): NewItem[] => {
+const processContract = (contract: MockContract, customerId: number, date: string): NewItem[] => {
   const items: NewItem[] = [];
   const contractId = Number(contract.id.replace('C-', ''));
   const addItem = (
     step: DailyWorkOperation,
-    bill: Installment,
+    bill: MockInstallment,
     fromStatus: string | null,
     toStatus: string,
     amount: number | null = null,
@@ -242,7 +246,7 @@ const processContract = (contract: Contract, customerId: number, date: string): 
     const nextNo = Math.max(0, ...contract.installments.map(({ no }) => no)) + 1;
     const dueDate = addMonths(contract.contractDate, nextNo - 1);
     if (nextNo <= contract.totalInstallments && dueDate <= date) {
-      const bill: Installment = {
+      const bill: MockInstallment = {
         no: nextNo,
         dueDate,
         amount: contract.monthlyPremium,

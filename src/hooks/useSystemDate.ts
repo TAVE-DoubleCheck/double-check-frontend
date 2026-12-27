@@ -6,7 +6,7 @@ import { IS_MOCK_ENABLED } from '@/mocks/config';
 /**
  * 시스템 날짜 (데모용 시계). 상단바와 달력의 "선택 가능한 마지막 날"에 씀.
  * 직원은 시계 API에서 불러오고, ⑦ 시스템 관리에서 날짜를 옮기면 같이 바뀌어요.
- * TODO(백엔드 확인): 시계 조회는 직원만 가능(고객 403) → 고객·비로그인 화면은 아직 고정값
+ * 고객·비로그인은 서버 날짜를 조회할 수 없어요(백엔드가 고객용 조회를 제거함).
  */
 const MOCK_DATE_KEY = 'dc_mock_clock';
 
@@ -32,7 +32,13 @@ export function useSystemClock() {
   });
 }
 
-export function useSystemDate() {
+/** 서버 날짜를 알 때만 돌려줌. 고객 화면이나 불러오기 전이면 null (목업은 항상 앎) */
+export function useKnownSystemDate() {
   const { data } = useSystemClock();
-  return data?.businessDate ?? MOCK_SYSTEM_DATE;
+  return data?.businessDate ?? (IS_MOCK_ENABLED ? MOCK_SYSTEM_DATE : null);
+}
+
+/** 서버 날짜를 모르면 내 컴퓨터의 오늘 날짜로 대신함 */
+export function useSystemDate() {
+  return useKnownSystemDate() ?? new Date().toLocaleDateString('sv-SE');
 }

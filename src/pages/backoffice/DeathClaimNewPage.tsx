@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getErrorMessage } from '@/api/client';
+import { getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card, CardTitle } from '@/components/common/Card';
 import { InfoBox } from '@/components/common/InfoBox';
@@ -12,7 +12,7 @@ import { Select, type SelectOption } from '@/components/form/Select';
 import { TextField } from '@/components/form/TextField';
 import { ROUTES } from '@/constants/routes';
 import { useContractSearch, useReceiveDeathClaim } from '@/hooks/useAdminQueries';
-import { useSystemDate } from '@/hooks/useSystemDate';
+import { useKnownSystemDate } from '@/hooks/useSystemDate';
 import {
   contractNo,
   personWithRelation,
@@ -45,7 +45,7 @@ export interface ReceivedState {
  */
 export function DeathClaimNewPage() {
   const navigate = useNavigate();
-  const systemDate = useSystemDate();
+  const systemDate = useKnownSystemDate();
   const receiveClaim = useReceiveDeathClaim();
 
   const [keywordInput, setKeywordInput] = useState('');
@@ -143,7 +143,9 @@ export function DeathClaimNewPage() {
               </div>
             ) : searchQuery.isError ? (
               <p role="alert" className="text-danger text-[13px]">
-                {getErrorMessage(searchQuery.error, '계약을 찾지 못했어요. 다시 시도해 주세요.')}
+                {isApiNotReady(searchQuery.error)
+                  ? '서버에 계약 찾기 기능이 아직 없어요.'
+                  : getErrorMessage(searchQuery.error, '계약을 찾지 못했어요. 다시 시도해 주세요.')}
               </p>
             ) : keyword && results.length === 0 ? (
               <div className="bg-surface text-ink-sub rounded-xl px-4 py-5 text-sm">
@@ -184,7 +186,7 @@ export function DeathClaimNewPage() {
                     request: undefined,
                   }));
                 }}
-                maxDate={systemDate}
+                maxDate={systemDate ?? undefined}
                 errorMessage={errors.deathDate}
                 className="max-w-[15rem]"
               />

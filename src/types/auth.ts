@@ -1,6 +1,5 @@
 /**
- * 인증 관련 타입
- * TODO(백엔드 확인): 역할 이름, 로그인 응답 형식, refresh token 여부
+ * 인증 관련 화면용 타입. 백엔드 이름(email, sex, ADMIN)과의 변환은 api/auth.ts에서 해요.
  */
 
 /** 고객은 회원가입으로 생성, 직원은 백엔드에서 별도 계정 부여 */
@@ -29,4 +28,32 @@ export interface SignupRequest {
 export interface AuthUser {
   name: string;
   role: Role;
+}
+
+/* ───────── 백엔드 (auth 패키지) ───────── */
+
+/** 로그인 응답의 user, GET /api/me */
+export interface ServerUser {
+  id: number;
+  email: string;
+  name: string;
+  birthDate: string | null; // 직원은 null
+  sex: 'M' | 'W' | null;
+  role: 'CUSTOMER' | 'ADMIN';
+  createdAt: string;
+}
+
+export interface ServerLoginResponse {
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+  user: ServerUser;
+}
+
+export interface ServerSignupRequest {
+  email: string;
+  password: string;
+  name: string;
+  birthDate: string;
+  sex: 'M' | 'W';
 }

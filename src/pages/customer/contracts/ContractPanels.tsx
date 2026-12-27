@@ -33,15 +33,18 @@ export function ContractSummaryCard({
     ['계약번호', contract.id],
     ['가입금액', formatManWon(contract.sumInsured)],
     ['1회(월) 보험료', formatWon(contract.monthlyPremium)],
-    ['계약일(보장 시작)', contract.contractDate],
+    ['계약일(보장 시작)', contract.contractDate ?? '첫 보험료를 낸 날'],
     [
       '납입기간',
-      `${contract.paymentYears}년 (${contract.paymentEndMonth}까지 ${contract.totalInstallments}회)`,
+      contract.paymentEndMonth
+        ? `${contract.paymentYears}년 (${contract.paymentEndMonth}까지 ${contract.totalInstallments}회)`
+        : `${contract.paymentYears}년 (${contract.totalInstallments}회)`,
     ],
     ['보험기간', contract.coveragePeriod],
     ['수익자', contract.beneficiary],
   ];
-  const canChangeAutoTransfer = contract.status !== 'LAPSED' && contract.status !== 'TERMINATED';
+  // 백엔드 규칙: 청약·유지 중에만 바꿀 수 있음
+  const canChangeAutoTransfer = contract.status === 'APPLIED' || contract.status === 'ACTIVE';
 
   return (
     <Card padding="none" className="p-5 sm:p-6">
@@ -68,7 +71,9 @@ export function ContractSummaryCard({
 
       <div className="mt-5">
         <Toggle
-          label={`자동이체(매월 ${contract.autoTransferDay}일)`}
+          label={
+            contract.autoTransferDay ? `자동이체(매월 ${contract.autoTransferDay}일)` : '자동이체'
+          }
           checked={contract.autoTransfer}
           disabled={!canChangeAutoTransfer || isTogglingAutoTransfer}
           onChange={onToggleAutoTransfer}
@@ -79,7 +84,9 @@ export function ContractSummaryCard({
           </p>
         ) : (
           !canChangeAutoTransfer && (
-            <p className="text-ink-sub mt-1.5 text-xs">실효된 계약은 자동이체를 바꿀 수 없어요.</p>
+            <p className="text-ink-sub mt-1.5 text-xs">
+              {CONTRACT_STATUS_LABEL[contract.status]} 상태인 계약은 자동이체를 바꿀 수 없어요.
+            </p>
           )
         )}
       </div>

@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { getErrorMessage } from '@/api/client';
+import { getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card, CardTitle } from '@/components/common/Card';
 import { Chip, type ChipTone } from '@/components/common/Chip';
@@ -43,8 +42,6 @@ export function IngestCard() {
   const { data, isPending, isError, error, refetch } = useIngestLogs();
   const runIngest = useRunIngest();
   const premiumRows = data?.find(({ api }) => api === 'PREMIUM')?.rowCount;
-  // TODO(백엔드 확인): 적재 API가 아직 없어서 실제 서버에서는 404가 와요
-  const isNotReady = axios.isAxiosError(error) && error.response?.status === 404;
 
   return (
     <Card padding="none" className="min-w-0 p-6">
@@ -53,7 +50,7 @@ export function IngestCard() {
       </CardTitle>
       {isPending ? (
         <LoadingState message="적재 기록을 불러오는 중이에요" />
-      ) : isNotReady ? (
+      ) : isApiNotReady(error) ? (
         <EmptyState message="서버에 적재 기록 조회 기능이 아직 없어요." />
       ) : isError ? (
         <ErrorState message="적재 기록을 불러오지 못했어요." onRetry={() => refetch()} />
