@@ -229,7 +229,7 @@ export function ProductCompareBar({
 }
 
 interface ProductDetailsProps extends FavoriteButtonProps {
-  role?: Role;
+  role: Role;
   onSubscribe: () => void;
 }
 
@@ -240,7 +240,7 @@ export function ProductDetails({
   role,
   onSubscribe,
 }: ProductDetailsProps) {
-  const canContinue = product.canSubscribe && role !== 'STAFF';
+  const canContinue = product.canSubscribe && role === 'CUSTOMER';
 
   return (
     <Card

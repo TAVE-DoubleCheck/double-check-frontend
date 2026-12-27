@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { tokenStorage } from '@/auth/tokenStorage';
+import { ROUTES } from '@/constants/routes';
 
 /** 모든 API 호출은 이 인스턴스를 사용하세요. */
 export const apiClient = axios.create({
@@ -17,13 +18,13 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// 401(토큰 만료·무효)이면 로그아웃 후 로그인 화면으로
+// 401(토큰 만료·무효)이면 로그아웃 후 랜딩 화면으로
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401 && tokenStorage.getToken()) {
       tokenStorage.clear();
-      window.location.href = '/login';
+      window.location.replace(ROUTES.LANDING);
     }
     return Promise.reject(error);
   },

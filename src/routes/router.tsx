@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { PagePlaceholder } from '@/components/common/PagePlaceholder';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
@@ -15,6 +15,7 @@ import { MyContractsPage } from '@/pages/customer/MyContractsPage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
 import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
+import { LandingPage } from '@/pages/LandingPage';
 import { MyPage } from '@/pages/MyPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { GuestOnly } from '@/routes/GuestOnly';
@@ -22,12 +23,11 @@ import { RequireAuth } from '@/routes/RequireAuth';
 import { RequireRole } from '@/routes/RequireRole';
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to={ROUTES.PRODUCTS} replace /> },
-
-  // ⓪ 로그인·회원가입: 로그인 안 한 사람만
+  // 랜딩·로그인·회원가입: 로그인 안 한 사람만
   {
     element: <GuestOnly />,
     children: [
+      { path: ROUTES.LANDING, element: <LandingPage /> },
       {
         element: <AuthLayout />,
         children: [
@@ -38,17 +38,20 @@ export const router = createBrowserRouter([
     ],
   },
 
+  // 서비스 화면과 공통 레이아웃은 로그인한 사용자만 접근 가능
   {
-    element: <AppLayout />,
+    element: <RequireAuth />,
     children: [
-      // 01 상품 목록은 로그인 없이도 볼 수 있음 (TODO: 기획 확정 시 조정)
-      { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
-      { path: ROUTES.PRODUCT_COMPARE, element: <PagePlaceholder title="상품 비교" figma="16" /> },
-
       {
-        element: <RequireAuth />,
+        element: <AppLayout />,
         children: [
-          // 마이페이지: 고객·직원 공통 (프로필 메뉴에서 들어옴)
+          { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
+          {
+            path: ROUTES.PRODUCT_COMPARE,
+            element: <PagePlaceholder title="상품 비교" figma="16" />,
+          },
+
+          // 마이페이지: 고객·직원 공통
           { path: ROUTES.MY_PAGE, element: <MyPage /> },
 
           // 가입자 (고객)
@@ -71,20 +74,15 @@ export const router = createBrowserRouter([
               { path: ROUTES.ADMIN_SYSTEM, element: <SystemPage /> },
             ],
           },
+
+          // 개발용: 공통 컴포넌트 모아보기 (npm run dev 에서만)
+          ...(import.meta.env.DEV
+            ? [{ path: '/dev/components', element: <ComponentGalleryPage /> }]
+            : []),
         ],
       },
     ],
   },
-
-  // 개발용: 공통 컴포넌트 모아보기 (npm run dev 에서만)
-  ...(import.meta.env.DEV
-    ? [
-        {
-          element: <AppLayout />,
-          children: [{ path: '/dev/components', element: <ComponentGalleryPage /> }],
-        },
-      ]
-    : []),
 
   { path: '*', element: <NotFoundPage /> },
 ]);

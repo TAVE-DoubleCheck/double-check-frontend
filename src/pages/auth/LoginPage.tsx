@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getErrorMessage } from '@/api/client';
 import { homePathByRole, useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/common/Button';
@@ -21,8 +21,6 @@ interface LoginErrors {
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const { state } = useLocation();
-  const from = (state as { from?: string } | null)?.from;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,7 +50,7 @@ export function LoginPage() {
       if (emailError || passwordError) return;
 
       const user = await login({ loginId, password });
-      navigate(from ?? homePathByRole(user.role), { replace: true });
+      navigate(homePathByRole(user.role), { replace: true });
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
         setErrors({

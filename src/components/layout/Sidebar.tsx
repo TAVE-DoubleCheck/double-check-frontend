@@ -7,16 +7,16 @@ import { cn } from '@/utils/cn';
 
 /**
  * 왼쪽 사이드바. 역할에 따라 메뉴가 바뀜 (고객: 내 보험 / 직원: 업무 관리)
- * 로그인 전(상품 둘러보기)에는 고객 메뉴를 보여줌.
  */
 export function Sidebar({ compact = false }: { compact?: boolean }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const menu = SIDEBAR_MENU[user?.role ?? 'CUSTOMER'];
+  if (!user) return null;
+  const menu = SIDEBAR_MENU[user.role];
 
   const handleLogoutClick = () => {
     logout();
-    navigate(ROUTES.LOGIN);
+    navigate(ROUTES.LANDING, { replace: true });
   };
 
   const itemClass = cn(
@@ -67,16 +67,14 @@ export function Sidebar({ compact = false }: { compact?: boolean }) {
           <HelpCircleIcon size={18} />
           고객센터
         </a>
-        {user && (
-          <button
-            type="button"
-            onClick={handleLogoutClick}
-            className={cn(itemClass, 'text-ink-sub hover:bg-surface')}
-          >
-            <LogoutIcon size={18} />
-            로그아웃
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleLogoutClick}
+          className={cn(itemClass, 'text-ink-sub hover:bg-surface')}
+        >
+          <LogoutIcon size={18} />
+          로그아웃
+        </button>
       </div>
     </aside>
   );

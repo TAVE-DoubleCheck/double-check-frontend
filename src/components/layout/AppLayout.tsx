@@ -6,7 +6,7 @@ import { TopBar } from '@/components/layout/TopBar';
 import { cn } from '@/utils/cn';
 
 /**
- * 로그인 이후(및 상품 둘러보기) 화면 공통 레이아웃
+ * 로그인 이후 화면 공통 레이아웃
  * ┌ 상단바 (로고 · 시스템 날짜 · 프로필) ┐
  * │ 사이드바 │ 본문                     │
  * └ 푸터 ───────────────────────────────┘
@@ -14,7 +14,8 @@ import { cn } from '@/utils/cn';
  */
 export function AppLayout() {
   const { user } = useAuth();
-  const isCustomerLayout = user?.role !== 'STAFF';
+  if (!user) return null;
+  const isCustomerLayout = user.role === 'CUSTOMER';
 
   return (
     <div className="flex min-h-screen flex-col bg-white">

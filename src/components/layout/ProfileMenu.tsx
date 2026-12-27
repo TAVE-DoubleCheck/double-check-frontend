@@ -19,21 +19,12 @@ export function ProfileMenu() {
   const close = useCallback(() => setIsOpen(false), []);
   useClickOutside(containerRef, isOpen, close);
 
-  if (!user) {
-    return (
-      <Link
-        to={ROUTES.LOGIN}
-        className="bg-primary hover:bg-primary-dark inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-semibold text-white transition-colors"
-      >
-        로그인
-      </Link>
-    );
-  }
+  if (!user) return null;
 
   const handleLogoutClick = () => {
     close();
     logout();
-    navigate(ROUTES.LOGIN);
+    navigate(ROUTES.LANDING, { replace: true });
   };
 
   const menuItemClass =

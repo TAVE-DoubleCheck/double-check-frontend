@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { ROUTES } from '@/constants/routes';
@@ -20,7 +20,6 @@ interface AuthCardProps {
 
 export function AuthCard({ activePath, title, description, children }: AuthCardProps) {
   const navigate = useNavigate();
-  const { state } = useLocation();
 
   return (
     <Card
@@ -38,7 +37,7 @@ export function AuthCard({ activePath, title, description, children }: AuthCardP
           options={AUTH_TABS}
           value={activePath}
           onChange={(path) => {
-            if (path !== activePath) navigate(path, { state });
+            if (path !== activePath) navigate(path);
           }}
         />
       </div>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Logo } from '@/components/layout/Logo';
+import { ROUTES } from '@/constants/routes';
 import { useSystemDate } from '@/hooks/useSystemDate';
 import { IS_MOCK_ENABLED } from '@/mocks/config';
 
@@ -19,7 +20,7 @@ export function AuthLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <header className="flex h-[88px] items-center justify-between px-7">
-        <Logo to="/login" />
+        <Logo to={ROUTES.LANDING} />
         <span className="text-ink-sub text-xs">시스템 날짜 {systemDate}</span>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-10">
