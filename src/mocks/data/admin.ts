@@ -1,4 +1,3 @@
-import { MOCK_SYSTEM_DATE } from '@/hooks/useSystemDate';
 import type {
   AdminClaim,
   Assessment,
@@ -367,4 +366,5 @@ export const runChecks = (
   return rows.map(([check, result]) => ({ check, result }));
 };
 
-export const TODAY = MOCK_SYSTEM_DATE;
+/** 시스템 관리(11)에서 날짜를 옮기면 같이 바뀜 */
+export { MOCK_SYSTEM_DATE as TODAY } from '@/hooks/useSystemDate';

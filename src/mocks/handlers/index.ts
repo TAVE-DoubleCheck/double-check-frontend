@@ -2,6 +2,7 @@ import { adminHandlers } from '@/mocks/handlers/admin';
 import { authHandlers } from '@/mocks/handlers/auth';
 import { insuranceHandlers } from '@/mocks/handlers/insurance';
 import { memberHandlers } from '@/mocks/handlers/members';
+import { systemHandlers } from '@/mocks/handlers/system';
 
 import { subscriptionHandlers } from '@/mocks/handlers/subscriptions';
 
@@ -17,4 +18,5 @@ export const handlers = [
   ...subscriptionHandlers,
   ...memberHandlers,
   ...adminHandlers,
+  ...systemHandlers,
 ];
