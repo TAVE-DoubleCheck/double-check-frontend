@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { claimApi } from '@/api/claims';
 import { contractApi } from '@/api/contracts';
 import { memberApi } from '@/api/members';
+import { subscriptionApi } from '@/api/subscriptions';
 import type { DisabilityClaimRequest } from '@/types/claim';
 import type { Contract } from '@/types/contract';
 
@@ -57,4 +58,14 @@ export function useRequestDisabilityWaiver() {
 
 export function useMe() {
   return useQuery({ queryKey: queryKeys.me, queryFn: memberApi.getMe });
+}
+
+export function useInsuredProfile(enabled = true) {
+  return useQuery({
+    queryKey: ['subscription-insured'],
+    queryFn: subscriptionApi.getInsuredProfile,
+    enabled,
+    staleTime: 0,
+    retry: false,
+  });
 }

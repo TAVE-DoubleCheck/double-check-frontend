@@ -16,7 +16,7 @@ import { Select } from '@/components/form/Select';
 import { TextField } from '@/components/form/TextField';
 import { AlertCircleIcon } from '@/components/icons';
 import { myInsurancePath, ROUTES } from '@/constants/routes';
-import { queryKeys } from '@/hooks/useInsuranceQueries';
+import { queryKeys, useInsuredProfile } from '@/hooks/useInsuranceQueries';
 import { formatManWon, formatWon } from '@/utils/format';
 
 const RELATION_OPTIONS: { value: BeneficiaryRelation; label: string }[] = [
@@ -337,12 +337,7 @@ export function SubscribePage() {
     queryFn: () => subscriptionApi.getProduct(productId),
     retry: false,
   });
-  const profileQuery = useQuery({
-    queryKey: ['subscription-insured'],
-    queryFn: subscriptionApi.getInsuredProfile,
-    staleTime: 0,
-    retry: false,
-  });
+  const profileQuery = useInsuredProfile();
 
   return (
     <div className="relative mx-auto w-full max-w-[1576px]">

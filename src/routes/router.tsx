@@ -14,6 +14,7 @@ import { MyContractsPage } from '@/pages/customer/MyContractsPage';
 import { ProductAiSummaryPage } from '@/pages/customer/ProductAiSummaryPage';
 import { ProductComparePage } from '@/pages/customer/ProductComparePage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
+import { ProductRecommendationPage } from '@/pages/customer/ProductRecommendationPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
 import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
 import { LandingPage } from '@/pages/LandingPage';
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
           { path: ROUTES.PRODUCT_AI_SUMMARY, element: <ProductAiSummaryPage /> },
           { path: ROUTES.PRODUCT_COMPARE, element: <ProductComparePage /> },
+          { path: ROUTES.PRODUCT_RECOMMENDATION, element: <ProductRecommendationPage /> },
 
           // 마이페이지: 고객·직원 공통
           { path: ROUTES.MY_PAGE, element: <MyPage /> },
