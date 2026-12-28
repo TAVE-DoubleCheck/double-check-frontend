@@ -88,7 +88,7 @@ export function ProductComparePage() {
     },
     {
       label: '주요 보장',
-      render: ({ plan }) => (plan === '1종' ? '사망보험금 · 장해 50% 이상 납입면제' : '사망보험금'),
+      render: () => '사망보험금 · 장해 50% 이상 납입면제',
     },
     { label: '가입 방식', render: (product) => `${enrollmentType(product)} 가입` },
     { label: '해약환급금 유형', render: ({ refund }) => refund },
