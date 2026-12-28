@@ -6,7 +6,7 @@ import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/StateViews';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
-import { productComparePath, subscribePath } from '@/constants/routes';
+import { productAiSummaryPath, productComparePath, subscribePath } from '@/constants/routes';
 import type { Role } from '@/types/auth';
 import { matchesCategory, products, type ProductCategory } from './products/productCatalog';
 import { favoriteStorageKey, readFavorites, writeFavorites } from './products/productFavorites';
@@ -256,6 +256,11 @@ function ProductCatalog({ role, storageKey }: { role: Role; storageKey?: string 
               role={role}
               isFavorite={favoriteIds.has(selectedProduct.id)}
               onFavorite={() => handleFavorite(selectedProduct.id)}
+              onAiSummary={() =>
+                navigate(productAiSummaryPath(selectedProduct.id), {
+                  state: { productListSearch: searchParams.toString() },
+                })
+              }
               onSubscribe={() => {
                 if (role === 'CUSTOMER') navigate(subscribePath(selectedProduct.id));
               }}

@@ -12,6 +12,7 @@ import { PaymentPage } from '@/pages/backoffice/PaymentPage';
 import { SystemPage } from '@/pages/backoffice/SystemPage';
 import { ClaimNewPage } from '@/pages/customer/ClaimNewPage';
 import { MyContractsPage } from '@/pages/customer/MyContractsPage';
+import { ProductAiSummaryPage } from '@/pages/customer/ProductAiSummaryPage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
 import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
+          { path: ROUTES.PRODUCT_AI_SUMMARY, element: <ProductAiSummaryPage /> },
           {
             path: ROUTES.PRODUCT_COMPARE,
             element: <PagePlaceholder title="상품 비교" figma="16" />,
