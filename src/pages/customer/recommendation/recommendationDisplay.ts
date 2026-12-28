@@ -21,10 +21,10 @@ export function filterSubscribableRecommendations(result: RecommendationResult) 
     excluded: result.excluded.filter(({ productCode }) => subscribableCodes.has(productCode)),
     notices: result.notices.filter((notice) => {
       const productCode = /^(\d{7}):/.exec(notice)?.[1];
-      if (productCode) return subscribableCodes.has(productCode);
       return (
-        subscribableCodes.has(DIABETES_PRODUCT_CODE) ||
-        !/당뇨안심|가족력이 있다면 당뇨 관련 보장/.test(notice)
+        !productCode ||
+        productCode === DIABETES_PRODUCT_CODE ||
+        subscribableCodes.has(productCode)
       );
     }),
   };

@@ -14,7 +14,7 @@ import { Tag } from '@/components/common/Tag';
 import { productComparePath, recommendedProductPath } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 import { formatWon } from '@/utils/format';
-import { products } from '../products/productCatalog';
+import { DIABETES_PRODUCT_CODE, products } from '../products/productCatalog';
 import { COMPARE_LIMIT } from '../products/productComparison';
 import { useFavorites } from '../products/productFavorites';
 import { FavoriteButton, ProductCompareBar } from '../products/ProductPanels';
@@ -108,7 +108,16 @@ export function RecommendationResults({
     .filter((item) => item.aiExplanation || item.reasonTexts.length > 0)
     .map((item) => `${item.rank}위 · ${item.aiExplanation ?? item.reasonTexts.join(' · ')}`);
   const hasAiExplanation = result.items.some(({ aiExplanation }) => aiExplanation);
-  const notes = [...new Set([...explanations, ...result.notices])];
+  const diabetesUnavailable =
+    request.purpose === 'DIABETES' &&
+    !products.some(({ id, canSubscribe }) => id === DIABETES_PRODUCT_CODE && canSubscribe);
+  const purposeNotices = diabetesUnavailable
+    ? [
+        '현재 이 서비스에서 가입할 수 있는 당뇨 상품이 없어요.',
+        ...(result.items.length > 0 ? ['표시된 상품은 다른 입력 조건을 기준으로 추천했어요.'] : []),
+      ]
+    : [];
+  const notes = [...new Set([...purposeNotices, ...explanations, ...result.notices])];
 
   return (
     <>
