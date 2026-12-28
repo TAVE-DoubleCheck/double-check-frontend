@@ -1,0 +1,228 @@
+/*
+ * Figma 01 계열 (1920px 기준). 상품 화면의 레이아웃만 정의한다.
+ * 공통 Card / Chip / Tag / Button / Tabs의 기본 스타일은 그대로 사용한다.
+ */
+.product-page {
+  font-family:
+    'Pretendard Variable',
+    Pretendard,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.product-card-panel[data-selected='true'] {
+  border-color: var(--color-primary);
+  border-width: 2px;
+}
+
+.product-card-title {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.product-card-tags,
+.product-detail-tags {
+  min-height: 28px;
+}
+
+.product-card-compare {
+  margin-right: 4px;
+}
+
+.product-detail-panel {
+  container: product-detail / inline-size;
+}
+
+.product-detail-heading {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.product-coverage-row {
+  padding-block: 12px;
+}
+
+.product-coverage-row + .product-coverage-row {
+  margin-top: 4px;
+}
+
+.product-detail-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.product-detail-actions button {
+  min-height: 40px;
+  height: auto;
+  padding: 8px;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+@container product-detail (min-width: 21rem) {
+  .product-detail-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.product-compare-grid {
+  display: grid;
+  grid-template-areas: 'summary' 'slots' 'actions';
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+}
+
+.product-compare-summary {
+  grid-area: summary;
+}
+.product-compare-slots {
+  grid-area: slots;
+}
+.product-compare-actions {
+  grid-area: actions;
+}
+
+@container compare-bar (min-width: 28rem) {
+  .product-compare-grid {
+    grid-template-areas: 'summary actions' 'slots slots';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@container compare-bar (min-width: 48rem) {
+  .product-compare-grid {
+    grid-template-areas: 'summary slots actions';
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    min-height: 96px;
+  }
+}
+
+@media (min-width: 120rem) {
+  .product-compare-grid {
+    grid-template-columns: 128px minmax(0, 1fr) 236px;
+    gap: 20px;
+    padding: 19px 24px 19px 26px;
+  }
+
+  .product-compare-actions {
+    margin-left: 20px;
+  }
+
+  .product-compare-summary {
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .product-compare-summary [role='status'] {
+    display: grid;
+    grid-template-columns: 84px auto;
+    column-gap: 0;
+  }
+
+  .product-compare-slot {
+    min-height: 56px;
+    padding: 6px 28px 6px 16px;
+  }
+
+  .product-compare-slot p + p {
+    margin-top: -2px;
+  }
+
+  .product-compare-slot button {
+    right: 8px;
+  }
+}
+
+@media (min-width: 120rem) {
+  .product-card-panel {
+    min-height: 154px;
+    padding: 24px 24px 26px;
+    gap: 12px;
+  }
+
+  .product-card-panel[data-selected='true'] {
+    padding: 23px 23px 25px;
+  }
+
+  .product-card-title {
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .product-card-compare {
+    margin-right: 10px;
+  }
+}
+
+@media (min-width: 120rem) {
+  .product-detail-panel {
+    min-height: 744px;
+    padding: 27px;
+    gap: 28px;
+  }
+
+  .product-detail-title {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .product-detail-heading {
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .product-coverage-row {
+    padding-block: 14px;
+    min-height: 81px;
+  }
+
+  .product-coverage-row + .product-coverage-row {
+    min-height: 103px;
+  }
+
+  .product-coverage-row dt {
+    font-size: 16px;
+    line-height: 26px;
+    font-weight: 700;
+  }
+
+  .product-coverage-row dd {
+    font-weight: 500;
+  }
+
+  .product-detail-actions {
+    gap: 12px;
+  }
+
+  .product-detail-actions button {
+    height: 48px;
+    min-height: 48px;
+    padding: 8px 16px;
+  }
+
+  .product-empty-detail {
+    padding: 56px 40px;
+  }
+}
+
+@media (min-width: 96rem) {
+  .product-page-header {
+    margin-bottom: 34px;
+  }
+
+  .product-page-header h1 {
+    font-size: 32px;
+    line-height: 48px;
+  }
+
+  .product-page-header p {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 26px;
+  }
+}
