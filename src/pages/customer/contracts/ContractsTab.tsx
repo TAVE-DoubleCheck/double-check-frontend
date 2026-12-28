@@ -84,7 +84,7 @@ export function ContractsTab({
                 : undefined
             }
             onToggleAutoTransfer={(enabled) =>
-              setAutoTransfer.mutate({ contractId: contract.id, enabled })
+              setAutoTransfer.mutate({ contractId: contract.contractId, enabled })
             }
           />
           <PaymentHistoryCard contract={contract} onPay={setPaying} />

@@ -54,3 +54,12 @@ export function getErrorBody(error: unknown): ApiErrorBody | null {
   }
   return null;
 }
+
+/**
+ * 서버에 아직 없는 API인지 (주소가 없으면 404 NOT_FOUND, 조회만 없으면 405).
+ * 청구·계약을 못 찾은 404(CLAIM_NOT_FOUND 등)와는 달라요.
+ */
+export function isApiNotReady(error: unknown) {
+  const code = getErrorBody(error)?.code;
+  return code === 'NOT_FOUND' || code === 'METHOD_NOT_ALLOWED';
+}

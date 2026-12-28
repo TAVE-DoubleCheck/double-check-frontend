@@ -9,7 +9,7 @@ import {
   type SubscriptionRequest,
 } from '@/api/subscriptions';
 import { MOCK_SYSTEM_DATE } from '@/hooks/useSystemDate';
-import { loadInsurance, saveInsurance } from '@/mocks/data/insurance';
+import { loadInsurance, saveInsurance, type MockContract } from '@/mocks/data/insurance';
 import {
   apiPath,
   errorResponse,
@@ -19,7 +19,6 @@ import {
   withDelay,
 } from '@/mocks/utils';
 import { products } from '@/pages/customer/products/productCatalog';
-import type { Contract } from '@/types/contract';
 
 const UNIT_AMOUNT = 10_000_000;
 const VERSION = { versionId: 12, effectiveFrom: '2026-09-16' };
@@ -175,7 +174,7 @@ export const subscriptionHandlers = [
     graceEnd.setUTCDate(graceEnd.getUTCDate() + 30);
     const payBy = graceEnd.toISOString().slice(0, 10);
     const [year, month, day] = MOCK_SYSTEM_DATE.split('-').map(Number);
-    const contract: Contract = {
+    const contract: MockContract = {
       id: contractNo,
       productId: product.id,
       productName: product.name,

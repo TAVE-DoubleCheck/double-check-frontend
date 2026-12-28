@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getErrorBody, getErrorMessage } from '@/api/client';
+import { getErrorBody, getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { InfoBox } from '@/components/common/InfoBox';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ErrorState, LoadingState } from '@/components/common/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateViews';
 import { Table, type TableColumn } from '@/components/common/Table';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
 import { CheckCircleIcon } from '@/components/icons';
@@ -65,6 +65,8 @@ export function PaymentPage() {
       <Card padding="none" className="p-5 sm:p-6">
         {query.isPending ? (
           <LoadingState message="지급 목록을 불러오는 중이에요" />
+        ) : isApiNotReady(query.error) ? (
+          <EmptyState message="서버에 지급 목록 조회 기능이 아직 없어요." />
         ) : query.isError ? (
           <ErrorState message="지급 목록을 불러오지 못했어요." onRetry={() => query.refetch()} />
         ) : tab === 'pending' ? (

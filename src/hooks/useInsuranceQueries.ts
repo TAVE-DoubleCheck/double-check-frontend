@@ -28,8 +28,8 @@ function useReplaceContract() {
 export function usePayPremium() {
   const replaceContract = useReplaceContract();
   return useMutation({
-    mutationFn: ({ contractId, installmentNo }: { contractId: string; installmentNo: number }) =>
-      contractApi.payPremium(contractId, installmentNo),
+    mutationFn: ({ contractId, billId }: { contractId: number; billId: number }) =>
+      contractApi.payPremium(contractId, billId),
     onSuccess: replaceContract,
   });
 }
@@ -37,7 +37,7 @@ export function usePayPremium() {
 export function useSetAutoTransfer() {
   const replaceContract = useReplaceContract();
   return useMutation({
-    mutationFn: ({ contractId, enabled }: { contractId: string; enabled: boolean }) =>
+    mutationFn: ({ contractId, enabled }: { contractId: number; enabled: boolean }) =>
       contractApi.setAutoTransfer(contractId, enabled),
     onSuccess: replaceContract,
   });

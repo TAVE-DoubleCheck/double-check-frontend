@@ -23,7 +23,7 @@ export function PayPremiumDialog({
 
   const handlePay = () => {
     payPremium.mutate(
-      { contractId: contract.id, installmentNo: installment.no },
+      { contractId: contract.contractId, billId: installment.billId },
       { onSuccess: (updated) => onPaid(updated, installment) },
     );
   };

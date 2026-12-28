@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { getErrorMessage } from '@/api/client';
+import { getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card, CardTitle } from '@/components/common/Card';
 import { InfoBox } from '@/components/common/InfoBox';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ErrorState, LoadingState } from '@/components/common/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateViews';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Table, type TableColumn } from '@/components/common/Table';
 import { DatePicker } from '@/components/form/DatePicker';
@@ -17,7 +17,7 @@ import {
   useMyContracts,
   useRequestDisabilityWaiver,
 } from '@/hooks/useInsuranceQueries';
-import { useSystemDate } from '@/hooks/useSystemDate';
+import { useKnownSystemDate } from '@/hooks/useSystemDate';
 import { CLAIM_TYPE_LABEL, type MyClaim } from '@/types/claim';
 import type { Contract } from '@/types/contract';
 import { CONTRACT_STATUS_LABEL, type ContractStatus } from '@/types/status';
@@ -73,6 +73,11 @@ export function ClaimNewPage() {
             <Card padding="none">
               <LoadingState message="청구 내역을 불러오는 중이에요" />
             </Card>
+          ) : isApiNotReady(claimsQuery.error) ? (
+            <Card padding="none" className="p-5 sm:p-6">
+              <CardTitle>내 청구</CardTitle>
+              <EmptyState message="서버에 내 청구 조회 기능이 아직 없어요." />
+            </Card>
           ) : claimsQuery.isError ? (
             <Card padding="none">
               <ErrorState
@@ -91,10 +96,12 @@ export function ClaimNewPage() {
 
 /* ───────── 신청 폼 (왼쪽) ───────── */
 
-type FormErrors = Partial<Record<'contractId' | 'diagnosisDate' | 'request', string>>;
+type FormErrors = Partial<
+  Record<'contractId' | 'diagnosisDate' | 'description' | 'request', string>
+>;
 
 function WaiverClaimForm({ contracts }: { contracts: Contract[] }) {
-  const systemDate = useSystemDate();
+  const systemDate = useKnownSystemDate();
   const requestWaiver = useRequestDisabilityWaiver();
   const [contractId, setContractId] = useState<string | null>(
     () => contracts.find(isClaimable)?.id ?? null,
@@ -129,12 +136,13 @@ function WaiverClaimForm({ contracts }: { contracts: Contract[] }) {
     const inputErrors: FormErrors = {
       contractId: selectedContract ? undefined : '신청할 계약을 선택해 주세요.',
       diagnosisDate: diagnosisDate ? undefined : '장해 진단 확정일을 선택해 주세요.',
+      description: description.trim() ? undefined : '사고·질병 경위를 적어 주세요.',
     };
     setErrors(inputErrors);
-    if (!selectedContract || !diagnosisDate) return;
+    if (!selectedContract || !diagnosisDate || !description.trim()) return;
 
     requestWaiver.mutate(
-      { contractId: selectedContract.id, diagnosisDate, description: description.trim() },
+      { contractId: selectedContract.contractId, diagnosisDate, description: description.trim() },
       {
         onSuccess: () => {
           setSubmittedMessage(
@@ -171,7 +179,7 @@ function WaiverClaimForm({ contracts }: { contracts: Contract[] }) {
             setSubmittedMessage(null);
             // 보장 시작 전 날짜가 골라져 있으면 비움
             const contract = contracts.find(({ id }) => id === value);
-            if (contract && diagnosisDate && diagnosisDate < contract.contractDate) {
+            if (contract?.contractDate && diagnosisDate && diagnosisDate < contract.contractDate) {
               setDiagnosisDate(null);
             }
           }}
@@ -196,8 +204,8 @@ function WaiverClaimForm({ contracts }: { contracts: Contract[] }) {
             setDiagnosisDate(value);
             setErrors((current) => ({ ...current, diagnosisDate: undefined, request: undefined }));
           }}
-          maxDate={systemDate}
-          minDate={selectedContract?.contractDate}
+          maxDate={systemDate ?? undefined}
+          minDate={selectedContract?.contractDate ?? undefined}
           helperText="진단서에 적힌 날짜."
           errorMessage={errors.diagnosisDate}
           disabled={!selectedContract}
@@ -205,7 +213,11 @@ function WaiverClaimForm({ contracts }: { contracts: Contract[] }) {
         <TextArea
           label="사고·질병 경위(참고용)"
           value={description}
-          onChange={(event) => setDescription(event.target.value)}
+          onChange={(event) => {
+            setDescription(event.target.value);
+            setErrors((current) => ({ ...current, description: undefined, request: undefined }));
+          }}
+          errorMessage={errors.description}
           placeholder="예) 2026-12-15 교통사고로 오른쪽 다리 수술. 2027-01-20 장해진단."
           maxLength={500}
         />

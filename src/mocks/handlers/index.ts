@@ -2,6 +2,7 @@ import { adminHandlers } from '@/mocks/handlers/admin';
 import { authHandlers } from '@/mocks/handlers/auth';
 import { insuranceHandlers } from '@/mocks/handlers/insurance';
 import { memberHandlers } from '@/mocks/handlers/members';
+import { systemHandlers } from '@/mocks/handlers/system';
 
 import { subscriptionHandlers } from '@/mocks/handlers/subscriptions';
 
@@ -14,7 +15,8 @@ import { subscriptionHandlers } from '@/mocks/handlers/subscriptions';
 export const handlers = [
   ...authHandlers,
   ...insuranceHandlers,
+  ...memberHandlers, // GET /api/me는 여기 응답을 써요 (가입하기 화면이 쓰는 칸 포함)
   ...subscriptionHandlers,
-  ...memberHandlers,
   ...adminHandlers,
+  ...systemHandlers,
 ];

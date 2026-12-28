@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { getErrorMessage } from '@/api/client';
+import { getErrorMessage, isApiNotReady } from '@/api/client';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { FilterPills, type FilterOption } from '@/components/common/FilterPills';
 import { InfoBox } from '@/components/common/InfoBox';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ErrorState, LoadingState } from '@/components/common/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateViews';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Table, type TableColumn } from '@/components/common/Table';
 import { claimDetailPath } from '@/constants/routes';
@@ -50,6 +50,8 @@ export function ClaimListPage() {
       <Card padding="none" className="p-5 sm:p-6">
         {claimsQuery.isPending ? (
           <LoadingState message="청구 목록을 불러오는 중이에요" />
+        ) : isApiNotReady(claimsQuery.error) ? (
+          <EmptyState message="서버에 청구 목록 조회 기능이 아직 없어요." />
         ) : claimsQuery.isError ? (
           <ErrorState
             message="청구 목록을 불러오지 못했어요."

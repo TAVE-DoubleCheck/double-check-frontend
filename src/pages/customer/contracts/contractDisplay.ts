@@ -16,9 +16,9 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 
 const isUnpaid = ({ status }: Installment) => status === 'PENDING' || status === 'OVERDUE';
 
-/** 지금 낼 수 있는 회차: 실효가 아니면 가장 오래된 미납 회차 하나 */
+/** 지금 낼 수 있는 회차: 청약·유지 중이면 가장 오래된 미납 회차 하나 */
 export function payableInstallmentNo(contract: Contract) {
-  if (contract.status === 'LAPSED' || contract.status === 'TERMINATED') return null;
+  if (contract.status !== 'APPLIED' && contract.status !== 'ACTIVE') return null;
   const unpaid = contract.installments.filter(isUnpaid).sort((a, b) => a.no - b.no);
   return unpaid[0]?.no ?? null;
 }

@@ -2,7 +2,7 @@ import type { Role, SignupRequest } from '@/types/auth';
 
 /**
  * 마이페이지 (19) 내 정보
- * TODO(백엔드 확인): 엔드포인트와 필드 이름 (/api/members/me 가정)
+ * 백엔드 GET /api/me 응답을 api/members.ts에서 이 모양으로 바꿔요.
  */
 export interface MyProfile {
   email: string;

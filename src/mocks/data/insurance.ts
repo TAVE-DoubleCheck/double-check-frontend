@@ -11,8 +11,19 @@ import type { Contract, Installment } from '@/types/contract';
  * - 3 lapsed@test.com  : 13 계약 실효 (2회차 유예기간 경과)
  * - 4 new@test.com     : 빈 상태 (계약·청구 없음)
  */
+/** 저장하는 계약. API용 번호(contractId·billId)는 응답할 때 붙여요 (handlers/insurance.ts) */
+export type MockInstallment = Omit<Installment, 'billId'>;
+export interface MockContract extends Omit<
+  Contract,
+  'contractId' | 'installments' | 'contractDate' | 'autoTransferDay'
+> {
+  contractDate: string;
+  autoTransferDay: number;
+  installments: MockInstallment[];
+}
+
 interface InsuranceStore {
-  contracts: Contract[];
+  contracts: MockContract[];
   claims: MyClaim[];
 }
 
@@ -23,7 +34,7 @@ const paid = (
   dueDate: string,
   paidDate: string,
   paymentMethod: Installment['paymentMethod'],
-): Installment => ({
+): MockInstallment => ({
   no,
   dueDate,
   amount: 165_350,
@@ -39,7 +50,7 @@ const unpaid = (
   graceEndDate: string,
   status: 'PENDING' | 'OVERDUE',
   amount = 165_350,
-): Installment => ({
+): MockInstallment => ({
   no,
   dueDate,
   amount,
@@ -49,7 +60,7 @@ const unpaid = (
   paymentMethod: null,
 });
 
-const standardContract = (overrides: Partial<Contract>): Contract => ({
+const standardContract = (overrides: Partial<MockContract>): MockContract => ({
   id: 'C-000123',
   productId: '4008400',
   productName: '(무)하나로표준1종종신',
@@ -72,7 +83,7 @@ const standardContract = (overrides: Partial<Contract>): Contract => ({
 });
 
 /** 청약 상태 계약: 첫 회차를 내면 유지로 바뀜 */
-const appliedContract = (): Contract => ({
+const appliedContract = (): MockContract => ({
   id: 'C-000131',
   productId: '4008300',
   productName: '(무)하나로50%1종종신',
