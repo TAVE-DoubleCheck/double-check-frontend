@@ -1,5 +1,4 @@
 import { createBrowserRouter } from 'react-router-dom';
-import { PagePlaceholder } from '@/components/common/PagePlaceholder';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { ROUTES } from '@/constants/routes';
@@ -13,6 +12,7 @@ import { SystemPage } from '@/pages/backoffice/SystemPage';
 import { ClaimNewPage } from '@/pages/customer/ClaimNewPage';
 import { MyContractsPage } from '@/pages/customer/MyContractsPage';
 import { ProductAiSummaryPage } from '@/pages/customer/ProductAiSummaryPage';
+import { ProductComparePage } from '@/pages/customer/ProductComparePage';
 import { ProductListPage } from '@/pages/customer/ProductListPage';
 import { SubscribePage } from '@/pages/customer/SubscribePage';
 import { ComponentGalleryPage } from '@/pages/dev/ComponentGalleryPage';
@@ -48,10 +48,7 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.PRODUCTS, element: <ProductListPage /> },
           { path: ROUTES.PRODUCT_AI_SUMMARY, element: <ProductAiSummaryPage /> },
-          {
-            path: ROUTES.PRODUCT_COMPARE,
-            element: <PagePlaceholder title="상품 비교" figma="16" />,
-          },
+          { path: ROUTES.PRODUCT_COMPARE, element: <ProductComparePage /> },
 
           // 마이페이지: 고객·직원 공통
           { path: ROUTES.MY_PAGE, element: <MyPage /> },
